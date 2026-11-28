@@ -1,6 +1,6 @@
 # OLAF — Decision Log
 
-Last updated: 2026-11-06
+Last updated: 2026-11-28
 
 This document is the authoritative record of why significant business and technical choices were made. Functional requirements and business rules are maintained in `PROJECT.md`; technical architecture guidance is maintained in `ARCHITECTURE.md`.
 
@@ -448,3 +448,19 @@ Use `PUT /api/v1/customers/{id}/activation` to change a customer's active state 
 - **Related feature:** CUS
 
 Callers do not supply customer IDs or request the next available ID. The repository generates IDs as part of the atomic create operation and returns the created customer. Customer domain objects are immutable snapshots; updates and activation changes produce replacement snapshots. The in-memory repository synchronizes collection access and mutation, while the application layer remains independent of the ID-generation strategy.
+
+
+### DEC-056 — Purpose-oriented persistence repositories and EF Core boundary
+- **Date:** 2026-11-28
+- **Status:** Accepted
+- **Related architecture:** ARCHITECTURE.md
+
+Use explicit, purpose-oriented repository interfaces as the default persistence boundary. Repository methods represent meaningful data operations; do not impose generic CRUD capabilities that an entity or resource does not support. Application depends on persistence contracts, while concrete implementations are selected and registered by the composition root.
+
+Do not introduce a universal Query Object dispatcher, specification evaluator or CQRS architecture as a foundational requirement. Specialized read operations, including projections and reports that do not naturally return Domain entities, may use dedicated query interfaces and application result models where they provide a clear benefit. Keep such specialization local rather than replacing all repositories pre-emptively.
+
+Retain Entity Framework Core as the initial persistence technology. EF Core, its DbContext/DbSet types, IQueryable and provider-specific types remain inside the persistence implementation. Persistence may use EF Core LINQ, raw SQL, stored procedures, transactions, concurrency features and other provider capabilities as appropriate, while exposing technology-independent contracts to Application. SQL Server Express remains the initial provider; PostgreSQL portability is desirable but not a guarantee that every provider-specific operation must be interchangeable.
+
+Domain entities must be designed to protect their invariants and encapsulate state. Do not add public setters or weaken domain behavior merely to satisfy EF Core conventions. Use EF Core mapping capabilities such as private constructors, private setters, backing fields and Fluent API configuration where appropriate.
+
+The database implementation project's final name (for example, OLAF.Persistence rather than OLAF.Infrastructure) remains open. Its responsibility is persistence regardless of the eventual project name.
