@@ -13,7 +13,7 @@ The architecture prioritizes maintainability, cohesion, reusability and independ
 - **Capability-oriented design:** Organize functionality around meaningful capabilities and responsibilities.
 - **Contract-driven design:** Define explicit contracts at meaningful architectural boundaries.
 - **Dependency inversion:** Consumers depend on abstractions rather than concrete implementations.
-- **Provider independence:** Keep persistence concerns and provider-specific configuration within Infrastructure and composition boundaries. Prefer provider-neutral EF Core/LINQ for ordinary data access, and avoid unnecessary provider-specific dependencies. SQL Server Express is the initial provider; future PostgreSQL portability is desirable but not a requirement.
+- **Persistence boundary:** Keep database access, EF Core and provider-specific implementation details behind persistence contracts. Prefer provider-neutral EF Core/LINQ for ordinary data access, while allowing deliberate provider-specific optimizations where justified. SQL Server Express is the initial provider; PostgreSQL portability is desirable, not a guarantee.
 - **Pragmatic modularity:** Project boundaries represent meaningful architectural responsibilities, not individual classes or interfaces.
 - **Separation of concerns:** Keep responsibilities distinct and place behavior with the project that owns it.
 - **Pragmatic reuse:** Prefer established platform and library capabilities where they adequately meet the need.
@@ -25,6 +25,7 @@ Prefer the simplest architecture that establishes clear responsibilities, meanin
 Contracts should represent meaningful, independently consumable capabilities.
 
 - Extract reusable contracts into dedicated projects only when their boundaries and independent value are established.
+- Persistence contracts should expose purpose-oriented repository operations, not EF Core types or a universal query language. Use dedicated query contracts for specialized read models only when they provide a clear benefit.
 - Group related contracts into a small number of cohesive projects rather than creating numerous narrowly scoped projects.
 - Keep OLAF-specific contracts within the projects that own the corresponding functionality.
 - Interfaces introduced exclusively for internal implementation details or testability do not require separate projects.
@@ -39,7 +40,8 @@ The solution should generally distinguish between:
 - **Presentation:** User interfaces and application entry points.
 - **Application:** Use cases, orchestration and application-level contracts.
 - **Domain:** Business concepts, rules and domain behavior.
-- **Infrastructure:** External integrations and concrete technical implementations.
+- **Persistence:** Repository implementations, database mappings, EF Core and database-provider integration.
+- **Infrastructure:** Other external integrations and concrete technical implementations.
 - **Shared contracts:** Independently consumable contracts, introduced only when justified.
 
 Not every responsibility requires a separate project. Related functionality should remain together when doing so improves cohesion and maintainability.
@@ -48,7 +50,7 @@ Not every responsibility requires a separate project. Related functionality shou
 
 - Domain must not depend on application presentation or infrastructure.
 - Application must not depend on concrete infrastructure implementations.
-- Infrastructure implements contracts defined by the appropriate owning projects.
+- Persistence and other infrastructure implementations implement contracts defined by the appropriate owning projects.
 - Consumers depend on contracts rather than concrete providers.
 - Dependencies must point toward the projects that own the relevant abstractions and business rules.
 - Composition roots are responsible for registering and configuring implementations.
@@ -59,7 +61,7 @@ Use dependency injection to connect consumers to implementations through the rel
 
 Application entry points and other composition roots configure and register the implementations required by the application. Dependency registration and provider-specific configuration belong at these composition boundaries rather than being scattered through business logic.
 
-The initial persistence provider is SQL Server Express, configured through the EF Core SQL Server provider. Keep provider-specific setup and any unavoidable provider-specific queries in Infrastructure or the composition root. Do not introduce a generic database abstraction solely to anticipate a possible future provider change.
+The initial persistence provider is SQL Server Express, configured through the EF Core SQL Server provider. Keep EF Core, DbContext/DbSet, IQueryable and provider-specific types inside the persistence implementation. The implementation may use EF Core LINQ, raw SQL, stored procedures, transactions, concurrency features and other database capabilities as appropriate. The composition root selects and configures the implementation. Do not introduce a universal database abstraction solely to anticipate a possible future provider change.
 
 ## 7. API design and contracts
 
@@ -95,11 +97,14 @@ Keep responsibilities distinct:
 - Presentation owns Razor Pages, controllers, HTMX/JavaScript interactions and transport DTOs.
 - Application owns use cases, orchestration and repository contracts.
 - Domain owns business entities, value objects and domain rules.
-- Infrastructure owns repository implementations and external technical integrations.
+- Persistence owns repository implementations and database integration.
+- Other Infrastructure components own external technical integrations.
 
-API DTOs must remain separate from domain entities. Application services depend on repository interfaces rather than concrete Infrastructure classes.
+API DTOs must remain separate from Domain entities. Application services depend on purpose-oriented persistence contracts rather than concrete implementation classes. Repository methods describe meaningful operations; do not require every repository to implement generic CRUD methods such as deletion. Do not introduce a universal Query Object dispatcher, specification evaluator or CQRS architecture by default. Specialized read operations may use dedicated query interfaces and result models when appropriate.
 
-Initially, implement business repositories in memory within Infrastructure while domain models and workflows stabilize. Repository implementations own generated identifiers; callers submit new-record data without IDs and receive the created entity. In-memory repositories must make ID allocation and insertion atomic. Prefer immutable domain snapshots so repository locks protect collection operations without exposing mutable shared objects. Do not add business EF Core entities or database migrations during this stage. When the domain schema is stable, consolidate migrations into a new initial migration that includes both Identity and OLAF business data; recreate the development database if necessary. Do not use `EnsureCreated()` as a temporary substitute for the migrations workflow.
+EF Core remains the intended ORM and belongs inside the persistence implementation. It provides mapping, change tracking, LINQ translation, transactions, concurrency support and migrations without requiring Application or Domain to depend on EF Core. Domain entities should encapsulate state and enforce their invariants; do not add public setters or weaken domain behavior solely to satisfy ORM conventions. Use EF Core's private constructors, private setters, backing-field mapping and Fluent API capabilities where appropriate. Keep `DbContext`, `DbSet<T>`, `IQueryable<T>` and provider-specific types out of public application/persistence contracts.
+
+Initially, implement business repositories in memory while domain models and workflows stabilize. Repository implementations own generated identifiers; callers submit new-record data without IDs and receive the created entity. In-memory repositories must make ID allocation and insertion atomic. Use immutable snapshots where appropriate for safe in-memory storage, without making immutability a universal requirement for every Domain entity. Do not add business EF Core mappings or database migrations until the domain schema is stable. Then consolidate migrations into a clean initial migration that includes both Identity and OLAF business data; recreate the development database if necessary. Do not use `EnsureCreated()` as a temporary substitute for the migrations workflow.
 
 ## 10. Reuse of existing libraries
 
