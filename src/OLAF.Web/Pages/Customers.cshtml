@@ -33,7 +33,7 @@
 		</label>
 		<noscript><button class="secondary-button" type="submit">Search</button></noscript>
 	</form>
-	@await Html.PartialAsync("~/Pages/Shared/_CustomerResults.cshtml", Model.Customers)
+	@await Html.PartialAsync("~/Pages/Shared/_CustomerResults.cshtml", new OLAF.Web.Pages.CustomerResultsModel(Model.Customers, Model.SearchText, Model.IncludeInactive))
 </section>
 
 <dialog class="customer-dialog" id="customerManagementDialog" aria-label="Customer management">
