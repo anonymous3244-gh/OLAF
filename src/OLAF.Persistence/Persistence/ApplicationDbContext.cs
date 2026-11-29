@@ -1,9 +1,6 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-
-namespace OLAF.Infrastructure.Persistence;
-
+using OLAF.Identity.Users;
+namespace OLAF.Persistence.Persistence;
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-	: IdentityDbContext<ApplicationUser>(options)
-{
-}
+	: IdentityDbContext<ApplicationUser>(options) { }

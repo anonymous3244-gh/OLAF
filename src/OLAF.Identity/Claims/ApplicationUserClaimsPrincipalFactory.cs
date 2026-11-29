@@ -1,11 +1,9 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
-using OLAF.Infrastructure.Persistence;
+using OLAF.Identity.Users;
 using System.Security.Claims;
 using System.Threading.Tasks;
-
-namespace OLAF.Web.Identity;
-
+namespace OLAF.Identity.Claims;
 public sealed class ApplicationUserClaimsPrincipalFactory(
 	UserManager<ApplicationUser> userManager,
 	RoleManager<IdentityRole> roleManager,
@@ -15,12 +13,7 @@ public sealed class ApplicationUserClaimsPrincipalFactory(
 	protected override async Task<ClaimsIdentity> GenerateClaimsAsync(ApplicationUser user)
 	{
 		var identity = await base.GenerateClaimsAsync(user);
-
-		if (user.MustChangePassword)
-		{
-			identity.AddClaim(new Claim(OlafClaimTypes.MustChangePassword, "true"));
-		}
-
+		if (user.MustChangePassword) identity.AddClaim(new Claim(OlafClaimTypes.MustChangePassword, "true"));
 		return identity;
 	}
 }

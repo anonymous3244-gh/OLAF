@@ -1,14 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
-	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
-		<ImplicitUsings>disable</ImplicitUsings>
-		<Nullable>enable</Nullable>
-	</PropertyGroup>
-
+	<PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>disable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\OLAF.Contracts.Application\OLAF.Contracts.Application.csproj" />
 		<ProjectReference Include="..\OLAF.Contracts.Persistence\OLAF.Contracts.Persistence.csproj" />
 	</ItemGroup>
-
 </Project>

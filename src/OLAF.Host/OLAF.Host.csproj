@@ -1,9 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-
-	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
-		<Nullable>enable</Nullable>
-		<ImplicitUsings>disable</ImplicitUsings>
-	</PropertyGroup>
-
+	<PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings><UserSecretsId>aspnet-OLAF.Web-ba14804d-bccb-44ff-960b-178615f70481</UserSecretsId></PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\OLAF.Application\OLAF.Application.csproj" />
+		<ProjectReference Include="..\OLAF.Contracts.Application\OLAF.Contracts.Application.csproj" />
+		<ProjectReference Include="..\OLAF.Contracts.Persistence\OLAF.Contracts.Persistence.csproj" />
+		<ProjectReference Include="..\OLAF.Identity\OLAF.Identity.csproj" />
+		<ProjectReference Include="..\OLAF.Persistence\OLAF.Persistence.csproj" />
+		<ProjectReference Include="..\OLAF.Web\OLAF.Web.csproj" />
+	</ItemGroup>
+	<ItemGroup><PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.14" /></ItemGroup>
 </Project>
