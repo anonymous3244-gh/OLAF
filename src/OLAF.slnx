@@ -4,15 +4,25 @@
 		<Project Path="OLAF.Application/OLAF.Application.csproj" />
 	</Folder>
 	<Folder Name="/Contracts/">
+		<Project Path="OLAF.Contracts.Application/OLAF.Contracts.Application.csproj" />
+		<Project Path="OLAF.Contracts.Persistence/OLAF.Contracts.Persistence.csproj" />
 		<Project Path="OLAF.Contracts/OLAF.Contracts.csproj" Id="6a7fe9cb-ca86-4c36-a593-89db1f2dd93d" />
 	</Folder>
-	<Folder Name="/Infrastructure/">
+	<Folder Name="/Domain/">
+		<Project Path="OLAF.Domain/OLAF.Domain.csproj" />
+	</Folder>
+	<Folder Name="/Identity/">
+		<Project Path="OLAF.Identity/OLAF.Identity.csproj" />
+	</Folder>
+	<Folder Name="/Persistence/">
 		<Project Path="OLAF.Infrastructure.UnitTests/OLAF.Infrastructure.UnitTests.csproj" />
 		<Project Path="OLAF.Infrastructure/OLAF.Infrastructure.csproj" />
+		<Project Path="OLAF.Persistence/OLAF.Persistence.csproj" />
 	</Folder>
 	<Folder Name="/Web/">
 		<Project Path="OLAF.Web.UnitTests/OLAF.Web.UnitTests.csproj" />
 		<Project Path="OLAF.Web/OLAF.Web.csproj" />
 	</Folder>
+	<Project Path="OLAF.Host/OLAF.Host.csproj" />
 	<Project Path="OLAF.Setup/OLAF.Setup.csproj" />
 </Solution>
