@@ -33,18 +33,21 @@ Contracts should represent meaningful, independently consumable capabilities.
 
 ## 4. Project organization
 
-Projects are organized around functional responsibilities and meaningful architectural boundaries.
+The solution is divided into projects with explicit ownership:
 
-The solution should generally distinguish between:
+| Project | Responsibility |
+|---|---|
+| `OLAF.Host` | Executable web host and composition root; configures services, authentication, authorization and the HTTP pipeline |
+| `OLAF.Web` | Razor Pages, MVC controllers, HTMX integration, presentation models and web-specific authorization policies; a class library, not an executable |
+| `OLAF.Application` | Concrete application services and use-case orchestration |
+| `OLAF.Contracts.Application` | Application service interfaces, application inputs/results and shared application-level constants |
+| `OLAF.Contracts.Persistence` | Purpose-oriented persistence interfaces and persistence operation contracts |
+| `OLAF.Domain` | Business entities, invariants and domain behavior |
+| `OLAF.Persistence` | EF Core DbContext, mappings, migrations and concrete repository implementations |
+| `OLAF.Identity` | ASP.NET Core Identity user model, claims and Identity-specific integration |
+| `OLAF.Setup` | Separate executable for initial role and Administrator provisioning |
 
-- **Presentation:** User interfaces and application entry points.
-- **Application:** Use cases, orchestration and application-level contracts.
-- **Domain:** Business concepts, rules and domain behavior.
-- **Persistence:** Repository implementations, database mappings, EF Core and database-provider integration.
-- **Infrastructure:** Other external integrations and concrete technical implementations.
-- **Shared contracts:** Independently consumable contracts, introduced only when justified.
-
-Not every responsibility requires a separate project. Related functionality should remain together when doing so improves cohesion and maintainability.
+The contracts projects are deliberately separate: Application-facing contracts and persistence-facing contracts have different consumers and responsibilities. Do not add further contract projects unless a genuinely independent boundary emerges.
 
 ## 5. Dependency rules
 
@@ -57,11 +60,15 @@ Not every responsibility requires a separate project. Related functionality shou
 
 ## 6. Dependency injection and composition
 
-Use dependency injection to connect consumers to implementations through the relevant contracts.
+`OLAF.Host` is the web application's composition root. It selects concrete implementations, configures the database provider, registers application services and Identity, defines the web authorization policies, and builds the HTTP request pipeline.
 
-Application entry points and other composition roots configure and register the implementations required by the application. Dependency registration and provider-specific configuration belong at these composition boundaries rather than being scattered through business logic.
+`OLAF.Web` contains presentation concerns only. It may depend on application contracts, Domain types used by the current presentation, and the Identity integration needed by the ASP.NET Core Identity UI. It must not reference `OLAF.Application` or `OLAF.Persistence` implementations.
 
-The initial persistence provider is SQL Server Express, configured through the EF Core SQL Server provider. Keep EF Core, DbContext/DbSet, IQueryable and provider-specific types inside the persistence implementation. The implementation may use EF Core LINQ, raw SQL, stored procedures, transactions, concurrency features and other database capabilities as appropriate. The composition root selects and configures the implementation. Do not introduce a universal database abstraction solely to anticipate a possible future provider change.
+`OLAF.Application` implements contracts from `OLAF.Contracts.Application` and depends on `OLAF.Contracts.Persistence`, never on a concrete persistence project. `OLAF.Persistence` implements persistence contracts and owns EF Core. `OLAF.Identity` owns `ApplicationUser` and Identity claim integration; it does not own the EF Core DbContext. `OLAF.Persistence` references Identity because its Identity DbContext uses the OLAF user type.
+
+`OLAF.Setup` is a separate composition root for provisioning. It uses the same Identity model and persistence implementation as the web host.
+
+The initial persistence provider is SQL Server Express, configured through the EF Core SQL Server provider. Keep EF Core, DbContext/DbSet, IQueryable and provider-specific types inside `OLAF.Persistence`. The implementation may use EF Core LINQ, raw SQL, stored procedures, transactions, concurrency features and other database capabilities as appropriate. Do not introduce a universal database abstraction solely to anticipate a possible future provider change.
 
 ## 7. API design and contracts
 

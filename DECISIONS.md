@@ -463,4 +463,16 @@ Retain Entity Framework Core as the initial persistence technology. EF Core, its
 
 Domain entities must be designed to protect their invariants and encapsulate state. Do not add public setters or weaken domain behavior merely to satisfy EF Core conventions. Use EF Core mapping capabilities such as private constructors, private setters, backing fields and Fluent API configuration where appropriate.
 
-The database implementation project's final name (for example, OLAF.Persistence rather than OLAF.Infrastructure) remains open. Its responsibility is persistence regardless of the eventual project name.
+The database implementation project is named `OLAF.Persistence`; it owns the EF Core DbContext, mappings, migrations and concrete repository implementations.
+
+
+### DEC-057 — Explicit application project boundaries
+- **Date:** 2026-11-29
+- **Status:** Accepted
+- **Related architecture:** ARCHITECTURE.md
+
+Use the following project boundaries: `OLAF.Host` is the executable web composition root; `OLAF.Web` is a presentation class library; `OLAF.Application` contains concrete application services; `OLAF.Contracts.Application` contains application-facing contracts; `OLAF.Contracts.Persistence` contains persistence contracts; `OLAF.Domain` owns business entities and rules; `OLAF.Persistence` owns EF Core and concrete persistence; `OLAF.Identity` owns the ASP.NET Core Identity user model and claims integration; and `OLAF.Setup` is the separate provisioning executable.
+
+Keep `ApplicationUser` and Identity claim integration in `OLAF.Identity`, while `ApplicationDbContext` and EF Core stores remain in `OLAF.Persistence`. The Web project may use ASP.NET Core Identity directly for its presentation flows but must not reference concrete Application or Persistence implementations. `OLAF.Host` selects and wires the implementations. Do not add a separate presentation-contract project or account-service wrapper without a concrete need.
+
+The existing development migrations are disposable and may be replaced by a clean baseline when the beta database schema is established.

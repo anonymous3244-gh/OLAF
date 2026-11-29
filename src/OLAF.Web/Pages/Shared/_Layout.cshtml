@@ -5,16 +5,14 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<meta name="theme-color" content="#f6f7f9" />
 	<title>@ViewData["Title"] - OLAF</title>
-	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-	<link rel="stylesheet" href="~/OLAF.Web.styles.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/_content/OLAF.Web/css/site.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/OLAF.Host.styles.css" asp-append-version="true" />
 </head>
 <body>
 	<div class="app-shell">
 		<aside class="sidebar" id="sidebar" aria-label="Main navigation">
 			<div class="brand-row">
-				<a class="brand" asp-area="" asp-page="/Index" aria-label="OLAF home">
-					<span class="brand-mark">O</span><span class="brand-name">OLAF</span>
-				</a>
+				<a class="brand" asp-area="" asp-page="/Index" aria-label="OLAF home"><span class="brand-mark">O</span><span class="brand-name">OLAF</span></a>
 				<button class="drawer-close-button" id="drawerCloseButton" type="button" aria-label="Close navigation"><span></span><span></span></button>
 			</div>
 			<div class="sidebar-scroll">
@@ -39,27 +37,20 @@
 				<button class="collapse-button" id="collapseSidebar" type="button" aria-label="Collapse sidebar"><span class="collapse-symbol">‹</span><span class="nav-label">Collapse sidebar</span></button>
 			</div>
 		</aside>
-
 		<div class="mobile-scrim" id="mobileScrim" aria-hidden="true"></div>
 		<div class="app-main">
 			<header class="topbar">
 				<div class="topbar-side topbar-left"><span class="topbar-context">Workspace</span></div>
 				<h1 class="page-title">@ViewData["Title"]</h1>
 				<div class="topbar-actions">
-					<button class="icon-button notification-button" type="button" aria-label="Notifications">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-dot"></span>
-					</button>
-					<button class="icon-button menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
-						<span></span><span></span><span></span>
-					</button>
+					<button class="icon-button notification-button" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-dot"></span></button>
+					<button class="icon-button menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
 				</div>
 			</header>
-			<main class="page-content" role="main">
-				@RenderBody()
-			</main>
+			<main class="page-content" role="main">@RenderBody()</main>
 		</div>
 	</div>
-	<script src="~/js/site.js" asp-append-version="true"></script>
+	<script src="~/_content/OLAF.Web/js/site.js" asp-append-version="true"></script>
 	@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
