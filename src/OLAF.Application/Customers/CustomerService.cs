@@ -1,12 +1,13 @@
-using OLAF.Contracts.Entities.Customers;
-using OLAF.Contracts.Repositories;
+using OLAF.Contracts.Application.Customers;
+using OLAF.Contracts.Persistence.Customers;
+using OLAF.Domain.Customers;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace OLAF.Application.Customers;
 
-public sealed class CustomerService(ICustomerRepository repository, TimeProvider timeProvider)
+public sealed class CustomerService(ICustomerRepository repository, TimeProvider timeProvider) : ICustomerService
 {
 	private readonly ICustomerRepository _repository = repository ?? throw new ArgumentNullException(nameof(repository));
 	private readonly TimeProvider _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
@@ -32,6 +33,3 @@ public sealed class CustomerService(ICustomerRepository repository, TimeProvider
 	public Task<Customer?> SetActiveAsync(int id, bool isActive, string updatedBy, CancellationToken ct = default)
 		=> _repository.SetActiveAsync(id, isActive, updatedBy, _timeProvider.GetUtcNow(), ct);
 }
-
-public sealed record CreateCustomerInput(string DisplayCaption, string? Phone, string? Email, string? Notes);
-public sealed record UpdateCustomerInput(string DisplayCaption, string? Phone, string? Email, string? Notes);

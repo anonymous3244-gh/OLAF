@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OLAF.Contracts.Application.Customers;
 using OLAF.Contracts.Authorization;
-using OLAF.Application.Customers;
+using OLAF.Domain.Customers;
 using OLAF.Web.Htmx;
 using System.Linq;
 using System.Security.Claims;
@@ -13,7 +14,7 @@ namespace OLAF.Web.Controllers;
 [ApiController]
 [Authorize(Policy = AuthorizationPolicies.Manager)]
 [Route("api/v1/customers")]
-public sealed class CustomersController(CustomerService customers) : Controller
+public sealed class CustomersController(ICustomerService customers) : Controller
 {
 	[HttpGet]
 	[CanReturnHtmx]
@@ -23,23 +24,19 @@ public sealed class CustomersController(CustomerService customers) : Controller
 		CancellationToken ct = default)
 	{
 		var result = await customers.SearchAsync(searchText, includeInactive, ct);
-
 		return new CustomerSearchResponse(result.Select(Customer.From).ToArray());
 	}
 
 	[HttpGet("{id:int}")]
 	[CanReturnHtmx]
-	public async Task<ActionResult<Customer>> Get(int id, CancellationToken ct = default)
+	public async Task<ActionResult<CustomerResponse>> Get(int id, CancellationToken ct = default)
 	{
 		var customer = await customers.GetByIdAsync(id, ct);
-
-		return customer is null
-			? NotFound()
-			: Customer.From(customer);
+		return customer is null ? NotFound() : CustomerResponse.From(customer);
 	}
 
 	[HttpPost]
-	public async Task<ActionResult<Customer>> Create([FromBody] CustomerCreateRequest request, CancellationToken ct = default)
+	public async Task<ActionResult<CustomerResponse>> Create([FromBody] CustomerCreateRequest request, CancellationToken ct = default)
 	{
 		if (string.IsNullOrWhiteSpace(request.DisplayCaption))
 		{
@@ -47,16 +44,12 @@ public sealed class CustomersController(CustomerService customers) : Controller
 			return ValidationProblem(ModelState);
 		}
 
-		var customer = await customers.CreateAsync(
-			new CreateCustomerInput(request.DisplayCaption, request.Phone, request.Email, request.Notes),
-			CurrentUser(),
-			ct);
-
-		return CreatedAtAction(nameof(Get), new { id = customer.Id }, Customer.From(customer));
+		var customer = await customers.CreateAsync(new CreateCustomerInput(request.DisplayCaption, request.Phone, request.Email, request.Notes), CurrentUser(), ct);
+		return CreatedAtAction(nameof(Get), new { id = customer.Id }, CustomerResponse.From(customer));
 	}
 
 	[HttpPut("{id:int}")]
-	public async Task<ActionResult<Customer>> Update(int id, [FromBody] CustomerUpdateRequest request, CancellationToken ct = default)
+	public async Task<ActionResult<CustomerResponse>> Update(int id, [FromBody] CustomerUpdateRequest request, CancellationToken ct = default)
 	{
 		if (string.IsNullOrWhiteSpace(request.DisplayCaption))
 		{
@@ -65,14 +58,11 @@ public sealed class CustomersController(CustomerService customers) : Controller
 		}
 
 		var customer = await customers.UpdateAsync(id, new UpdateCustomerInput(request.DisplayCaption, request.Phone, request.Email, request.Notes), CurrentUser(), ct);
-
-		return customer is null
-			? NotFound()
-			: Customer.From(customer);
+		return customer is null ? NotFound() : CustomerResponse.From(customer);
 	}
 
 	[HttpPut("{id:int}/activation")]
-	public async Task<ActionResult<Customer>> SetActivation(int id, [FromBody] CustomerActivationRequest request, CancellationToken ct = default)
+	public async Task<ActionResult<CustomerResponse>> SetActivation(int id, [FromBody] CustomerActivationRequest request, CancellationToken ct = default)
 	{
 		if (request.IsActive is null)
 		{
@@ -81,10 +71,7 @@ public sealed class CustomersController(CustomerService customers) : Controller
 		}
 
 		var customer = await customers.SetActiveAsync(id, request.IsActive.Value, CurrentUser(), ct);
-
-		return customer is null
-			? NotFound()
-			: Customer.From(customer);
+		return customer is null ? NotFound() : CustomerResponse.From(customer);
 	}
 
 	private string CurrentUser() => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new System.InvalidOperationException("The authenticated user identifier is missing.");
@@ -93,10 +80,8 @@ public sealed class CustomersController(CustomerService customers) : Controller
 public sealed record CustomerCreateRequest(string DisplayCaption, string? Phone, string? Email, string? Notes);
 public sealed record CustomerUpdateRequest(string DisplayCaption, string? Phone, string? Email, string? Notes);
 public sealed record CustomerActivationRequest(bool? IsActive);
-
-public sealed record CustomerSearchResponse(Customer[] Customers);
-
-public sealed record Customer(int Id, string DisplayCaption, string? Phone, string? Email, string? Notes, bool IsActive, string UpdatedBy, System.DateTimeOffset UpdatedAt)
+public sealed record CustomerSearchResponse(CustomerResponse[] Customers);
+public sealed record CustomerResponse(int Id, string DisplayCaption, string? Phone, string? Email, string? Notes, bool IsActive, string UpdatedBy, System.DateTimeOffset UpdatedAt)
 {
-	public static Customer From(Contracts.Entities.Customers.Customer customer) => new(customer.Id, customer.DisplayCaption, customer.Phone, customer.Email, customer.Notes, customer.IsActive, customer.UpdatedBy, customer.UpdatedAt);
+	public static CustomerResponse From(Customer customer) => new(customer.Id, customer.DisplayCaption, customer.Phone, customer.Email, customer.Notes, customer.IsActive, customer.UpdatedBy, customer.UpdatedAt);
 }

@@ -1,9 +1,9 @@
-using OLAF.Contracts.Entities.Customers;
+using OLAF.Domain.Customers;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace OLAF.Contracts.Repositories;
+namespace OLAF.Contracts.Persistence.Customers;
 
 public interface ICustomerRepository
 {

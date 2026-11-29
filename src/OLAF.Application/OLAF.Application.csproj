@@ -7,7 +7,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\OLAF.Contracts\OLAF.Contracts.csproj" />
+		<ProjectReference Include="..\OLAF.Contracts.Application\OLAF.Contracts.Application.csproj" />
+		<ProjectReference Include="..\OLAF.Contracts.Persistence\OLAF.Contracts.Persistence.csproj" />
 	</ItemGroup>
 
 </Project>

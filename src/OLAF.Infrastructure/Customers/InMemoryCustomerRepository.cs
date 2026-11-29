@@ -1,5 +1,5 @@
-using OLAF.Contracts.Entities.Customers;
-using OLAF.Contracts.Repositories;
+using OLAF.Contracts.Persistence.Customers;
+using OLAF.Domain.Customers;
 using System;
 using System.Collections.Concurrent;
 using System.Linq;
@@ -43,7 +43,6 @@ public sealed class InMemoryCustomerRepository : ICustomerRepository
 	public Task<Customer?> GetByIdAsync(int id, CancellationToken ct = default)
 	{
 		ct.ThrowIfCancellationRequested();
-
 		_customers.TryGetValue(id, out var customer);
 		return Task.FromResult(customer);
 	}
@@ -51,7 +50,6 @@ public sealed class InMemoryCustomerRepository : ICustomerRepository
 	public Task<Customer[]> SearchAsync(string? searchText, bool includeInactive, CancellationToken ct = default)
 	{
 		ct.ThrowIfCancellationRequested();
-
 		var words = (searchText ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 		lock (_syncRoot)
 		{
@@ -69,14 +67,11 @@ public sealed class InMemoryCustomerRepository : ICustomerRepository
 	{
 		ArgumentNullException.ThrowIfNull(input);
 		ct.ThrowIfCancellationRequested();
-
 		lock (_syncRoot)
 		{
 			if (!_customers.TryGetValue(id, out var current)) return Task.FromResult<Customer?>(null);
-
 			var updated = current.Update(input.DisplayCaption, input.Phone, input.Email, input.Notes, input.UpdatedBy, input.UpdatedAt);
 			_customers[id] = updated;
-
 			return Task.FromResult<Customer?>(updated);
 		}
 	}
@@ -84,11 +79,9 @@ public sealed class InMemoryCustomerRepository : ICustomerRepository
 	public Task<Customer?> SetActiveAsync(int id, bool isActive, string updatedBy, DateTimeOffset updatedAt, CancellationToken ct = default)
 	{
 		ct.ThrowIfCancellationRequested();
-
 		lock (_syncRoot)
 		{
 			if (!_customers.TryGetValue(id, out var current)) return Task.FromResult<Customer?>(null);
-
 			var updated = current.SetActive(isActive, updatedBy, updatedAt);
 			_customers[id] = updated;
 			return Task.FromResult<Customer?>(updated);

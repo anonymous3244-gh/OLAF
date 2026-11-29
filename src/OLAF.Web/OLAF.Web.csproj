@@ -9,7 +9,9 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\OLAF.Application\OLAF.Application.csproj" />
+		<ProjectReference Include="..\OLAF.Contracts.Application\OLAF.Contracts.Application.csproj" />
 		<ProjectReference Include="..\OLAF.Contracts\OLAF.Contracts.csproj" />
+		<ProjectReference Include="..\OLAF.Domain\OLAF.Domain.csproj" />
 		<ProjectReference Include="..\OLAF.Infrastructure\OLAF.Infrastructure.csproj" />
 	</ItemGroup>
 
@@ -21,7 +23,6 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
-
 		<!-- TODO: remove this temporary override when Microsoft upgrades to 10.0.14+ -->
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
 	</ItemGroup>

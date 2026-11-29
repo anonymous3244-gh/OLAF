@@ -1,6 +1,6 @@
 using System;
 
-namespace OLAF.Contracts.Entities.Customers;
+namespace OLAF.Domain.Customers;
 
 public sealed class Customer
 {

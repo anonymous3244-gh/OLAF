@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using OLAF.Contracts.Repositories;
+using OLAF.Contracts.Persistence.Customers;
 using OLAF.Infrastructure.Customers;
 
 namespace OLAF.Web.Extensions;

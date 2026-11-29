@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OLAF.Application.Customers;
+using OLAF.Contracts.Application.Customers;
 using OLAF.Contracts.Authorization;
 using OLAF.Infrastructure.Persistence;
 using OLAF.Web.Htmx;
@@ -22,12 +23,11 @@ public static class ServiceCollectionExtensions
 			?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
 		services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString));
-
 		services.AddDatabaseDeveloperPageExceptionFilter();
 
 		services.AddInMemoryCustomerRepository();
 		services.AddSingleton(TimeProvider.System);
-		services.AddScoped<CustomerService>();
+		services.AddScoped<ICustomerService, CustomerService>();
 
 		services
 			.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
@@ -37,35 +37,32 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
 
 		services.ConfigureApplicationCookie(options =>
+		{
+			options.Events.OnRedirectToLogin = context =>
 			{
-				options.Events.OnRedirectToLogin = context =>
+				if (context.Request.Path.StartsWithSegments("/api"))
 				{
-					if (context.Request.Path.StartsWithSegments("/api"))
-					{
-						context.Response.StatusCode = 401;
-						return Task.CompletedTask;
-					}
-
-					context.Response.Redirect(context.RedirectUri);
+					context.Response.StatusCode = 401;
 					return Task.CompletedTask;
-				};
+				}
+				context.Response.Redirect(context.RedirectUri);
+				return Task.CompletedTask;
+			};
 
-				options.Events.OnRedirectToAccessDenied = context =>
+			options.Events.OnRedirectToAccessDenied = context =>
+			{
+				if (context.Request.Path.StartsWithSegments("/api"))
 				{
-					if (context.Request.Path.StartsWithSegments("/api"))
-					{
-						context.Response.StatusCode = 403;
-						return Task.CompletedTask;
-					}
-
-					var redirectUri = context.HttpContext.User.HasClaim(OlafClaimTypes.MustChangePassword, "true")
-						? "/Identity/Account/ChangePassword"
-						: context.RedirectUri;
-
-					context.Response.Redirect(redirectUri);
+					context.Response.StatusCode = 403;
 					return Task.CompletedTask;
-				};
-			});
+				}
+				var redirectUri = context.HttpContext.User.HasClaim(OlafClaimTypes.MustChangePassword, "true")
+					? "/Identity/Account/ChangePassword"
+					: context.RedirectUri;
+				context.Response.Redirect(redirectUri);
+				return Task.CompletedTask;
+			};
+		});
 
 		services.AddScoped<HtmxResultFilter>();
 		services.AddControllersWithViews(options => options.Filters.AddService<HtmxResultFilter>());
@@ -77,35 +74,11 @@ public static class ServiceCollectionExtensions
 				.RequireAuthenticatedUser()
 				.RequireNoClaim(OlafClaimTypes.MustChangePassword, "true")
 				.Build();
-
 			options.FallbackPolicy = options.DefaultPolicy;
-
-			options.AddPolicy(
-				AuthorizationPolicies.MustChangePassword,
-				policy => policy
-					.RequireAuthenticatedUser()
-					.RequireClaim(OlafClaimTypes.MustChangePassword, "true"));
-
-			options.AddPolicy(
-				AuthorizationPolicies.Administrator,
-				policy => policy
-					.RequireAuthenticatedUser()
-					.RequireRole(ApplicationRoles.Administrator)
-					.RequireNoClaim(OlafClaimTypes.MustChangePassword, "true"));
-
-			options.AddPolicy(
-				AuthorizationPolicies.Manager,
-				policy => policy
-					.RequireAuthenticatedUser()
-					.RequireRole(ApplicationRoles.Administrator, ApplicationRoles.RentalManager)
-					.RequireNoClaim(OlafClaimTypes.MustChangePassword, "true"));
-
-			options.AddPolicy(
-				AuthorizationPolicies.CleaningStaff,
-				policy => policy
-					.RequireAuthenticatedUser()
-					.RequireRole(ApplicationRoles.CleaningStaff)
-					.RequireNoClaim(OlafClaimTypes.MustChangePassword, "true"));
+			options.AddPolicy(AuthorizationPolicies.MustChangePassword, policy => policy.RequireAuthenticatedUser().RequireClaim(OlafClaimTypes.MustChangePassword, "true"));
+			options.AddPolicy(AuthorizationPolicies.Administrator, policy => policy.RequireAuthenticatedUser().RequireRole(ApplicationRoles.Administrator).RequireNoClaim(OlafClaimTypes.MustChangePassword, "true"));
+			options.AddPolicy(AuthorizationPolicies.Manager, policy => policy.RequireAuthenticatedUser().RequireRole(ApplicationRoles.Administrator, ApplicationRoles.RentalManager).RequireNoClaim(OlafClaimTypes.MustChangePassword, "true"));
+			options.AddPolicy(AuthorizationPolicies.CleaningStaff, policy => policy.RequireAuthenticatedUser().RequireRole(ApplicationRoles.CleaningStaff).RequireNoClaim(OlafClaimTypes.MustChangePassword, "true"));
 		});
 
 		return services;

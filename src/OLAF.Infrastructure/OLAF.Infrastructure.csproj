@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
@@ -7,7 +7,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\OLAF.Contracts\OLAF.Contracts.csproj" />
+		<ProjectReference Include="..\OLAF.Domain\OLAF.Domain.csproj" />
+		<ProjectReference Include="..\OLAF.Contracts.Persistence\OLAF.Contracts.Persistence.csproj" />
+		<ProjectReference Include="..\OLAF.Identity\OLAF.Identity.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
