@@ -12,6 +12,8 @@ using System.Threading.Tasks;
 
 namespace OLAF.Web.Pages;
 
+public sealed record CustomerResultsModel(Customer[] Customers, string? SearchText, bool IncludeInactive);
+
 [Authorize(Policy = AuthorizationPolicies.Manager)]
 public sealed class CustomersModel(ICustomerService customers) : PageModel
 {
@@ -54,7 +56,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		SearchText = searchText;
 		IncludeInactive = includeInactive;
 		var result = await customers.SearchAsync(searchText, includeInactive, ct);
-		return Partial("_CustomerResults", result);
+		return Partial("_CustomerResults", new CustomerResultsModel(result, searchText, includeInactive));
 	}
 
 	public IActionResult OnGetCreate(string? searchText, bool includeInactive)
@@ -74,6 +76,8 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		if (customer is null) return NotFound();
 
 		CustomerId = customer.Id;
+		FilterSearchText = searchText;
+		FilterIncludeInactive = includeInactive;
 		DisplayCaption = customer.DisplayCaption;
 		Phone = customer.Phone;
 		Email = customer.Email;
@@ -114,7 +118,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 
 		Response.Headers["HX-Trigger"] = "customerSaved";
 		var result = await customers.SearchAsync(FilterSearchText, FilterIncludeInactive, ct);
-		return Partial("_CustomerResults", result);
+		return Partial("_CustomerResults", new CustomerResultsModel(result, FilterSearchText, FilterIncludeInactive));
 	}
 
 	public async Task<IActionResult> OnPostSetActivationAsync(
@@ -131,7 +135,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		if (customer is null) return NotFound();
 
 		var result = await customers.SearchAsync(searchText, includeInactive, ct);
-		return Partial("_CustomerResults", result);
+		return Partial("_CustomerResults", new CustomerResultsModel(result, searchText, includeInactive));
 	}
 
 	private void ResetEditor()
@@ -146,11 +150,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 	}
 
 	private PartialViewResult EditorPartial()
-	{
-		FilterSearchText ??= SearchText;
-		FilterIncludeInactive = IncludeInactive;
-		return Partial("~/Pages/Shared/_CustomerForm.cshtml", this);
-	}
+		=> Partial("~/Pages/Shared/_CustomerForm.cshtml", this);
 
 	private PartialViewResult Partial(string viewName, object model)
 		=> new()

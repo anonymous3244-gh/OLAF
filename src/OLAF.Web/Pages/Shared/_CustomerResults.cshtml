@@ -1,16 +1,16 @@
-@model OLAF.Domain.Customers.Customer[]
+@model OLAF.Web.Pages.CustomerResultsModel
 <div id="customersResults">
 	<div class="customers-status" role="status" aria-live="polite">
-		@Model.Length customer@(Model.Length == 1 ? "" : "s")
+		@Model.Customers.Length customer@(Model.Customers.Length == 1 ? "" : "s")
 	</div>
 	<div class="customers-list">
-		@if (Model.Length == 0)
+		@if (Model.Customers.Length == 0)
 		{
 			<p class="customers-empty">No customers found.</p>
 		}
 		else
 		{
-			@foreach (var customer in Model)
+			@foreach (var customer in Model.Customers)
 			{
 				<article class="customer-card">
 					<div class="customer-card-main">
@@ -36,8 +36,8 @@
 							  hx-swap="outerHTML">
 							<input type="hidden" name="id" value="@customer.Id">
 							<input type="hidden" name="isActive" value="@(!customer.IsActive)">
-							<input type="hidden" name="searchText" value="@Context.Request.Query["searchText"]">
-							<input type="hidden" name="includeInactive" value="@Context.Request.Query["includeInactive"]">
+							<input type="hidden" name="searchText" value="@Model.SearchText">
+							<input type="hidden" name="includeInactive" value="@(Model.IncludeInactive ? "true" : "false")">
 							<button type="submit" class="secondary-button">@(customer.IsActive ? "Deactivate" : "Activate")</button>
 						</form>
 					</div>
