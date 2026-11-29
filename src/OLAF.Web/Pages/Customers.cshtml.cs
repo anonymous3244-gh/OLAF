@@ -60,7 +60,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 	public IActionResult OnGetCreate()
 	{
 		ResetEditor();
-		Response.Headers["HX-Trigger"] = "customerEditorLoaded";
+		Response.Headers["HX-Trigger-After-Swap"] = "customerEditorLoaded";
 		return EditorPartial();
 	}
 
@@ -74,7 +74,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		Phone = customer.Phone;
 		Email = customer.Email;
 		Notes = customer.Notes;
-		Response.Headers["HX-Trigger"] = "customerEditorLoaded";
+		Response.Headers["HX-Trigger-After-Swap"] = "customerEditorLoaded";
 		return EditorPartial();
 	}
 
