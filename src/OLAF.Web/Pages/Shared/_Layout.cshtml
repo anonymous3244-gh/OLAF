@@ -43,14 +43,25 @@
 				<div class="topbar-side topbar-left"><span class="topbar-context">Workspace</span></div>
 				<h1 class="page-title">@ViewData["Title"]</h1>
 				<div class="topbar-actions">
-					<button class="icon-button notification-button" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-dot"></span></button>
-					<button class="icon-button menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+					<button class="icon-button notification-button" type="button" aria-label="Notifications">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+						</svg>
+						<span class="notification-dot"></span>
+					</button>
+					<button class="icon-button menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+						<span></span>
+						<span></span>
+						<span></span>
+					</button>
 				</div>
 			</header>
 			<main class="page-content" role="main">@RenderBody()</main>
 		</div>
 	</div>
+
 	<script src="~/_content/OLAF.Web/js/site.js" asp-append-version="true"></script>
+
 	@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

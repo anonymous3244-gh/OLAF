@@ -15,8 +15,7 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddUserSecrets<Program>();
 builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
 
-var connectionString = builder.Configuration
-	.GetConnectionString("DefaultConnection")
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
 	?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(
@@ -41,10 +40,7 @@ try
 		if (!await roleManager.RoleExistsAsync(role))
 		{
 			var result = await roleManager.CreateAsync(new IdentityRole(role));
-			if (!result.Succeeded)
-			{
-				throw new CreateRoleException(role, result);
-			}
+			if (!result.Succeeded) throw new CreateRoleException(role, result);
 		}
 	}
 
@@ -58,15 +54,8 @@ try
 	Console.Write("Initial Administrator email: ");
 	var email = Console.ReadLine()?.Trim();
 
-	if (string.IsNullOrWhiteSpace(email))
-	{
-		throw new InvalidOperationException("An email address is required.");
-	}
-
-	if (await userManager.FindByEmailAsync(email) is not null)
-	{
-		throw new NonAdminUserException(email);
-	}
+	if (string.IsNullOrWhiteSpace(email)) throw new InvalidOperationException("An email address is required.");
+	if (await userManager.FindByEmailAsync(email) is not null) throw new NonAdminUserException(email);
 
 	var password = "Aa1!" + Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
 	var administrator = new ApplicationUser
@@ -78,10 +67,7 @@ try
 	};
 
 	var createResult = await userManager.CreateAsync(administrator, password);
-	if (!createResult.Succeeded)
-	{
-		throw new CreateUserException(administrator.UserName, createResult);
-	}
+	if (!createResult.Succeeded) throw new CreateUserException(administrator.UserName, createResult);
 
 	var roleResult = await userManager.AddToRoleAsync(administrator, ApplicationRoles.Administrator);
 	if (!roleResult.Succeeded)

@@ -24,6 +24,7 @@ public sealed class CustomersController(ICustomerService customers) : Controller
 		CancellationToken ct = default)
 	{
 		var result = await customers.SearchAsync(searchText, includeInactive, ct);
+
 		return new CustomerSearchResponse(result.Select(CustomerResponse.From).ToArray());
 	}
 
@@ -32,15 +33,14 @@ public sealed class CustomersController(ICustomerService customers) : Controller
 	public async Task<ActionResult<CustomerResponse>> Get(int id, CancellationToken ct = default)
 	{
 		var customer = await customers.GetByIdAsync(id, ct);
+
 		return customer is null
 			? NotFound()
 			: CustomerResponse.From(customer);
 	}
 
 	[HttpPost]
-	public async Task<ActionResult<CustomerResponse>> Create(
-		[FromBody] CustomerCreateRequest request,
-		CancellationToken ct = default)
+	public async Task<ActionResult<CustomerResponse>> Create([FromBody] CustomerCreateRequest request, CancellationToken ct = default)
 	{
 		if (string.IsNullOrWhiteSpace(request.DisplayCaption))
 		{
@@ -57,10 +57,7 @@ public sealed class CustomersController(ICustomerService customers) : Controller
 	}
 
 	[HttpPut("{id:int}")]
-	public async Task<ActionResult<CustomerResponse>> Update(
-		int id,
-		[FromBody] CustomerUpdateRequest request,
-		CancellationToken ct = default)
+	public async Task<ActionResult<CustomerResponse>> Update(int id, [FromBody] CustomerUpdateRequest request, CancellationToken ct = default)
 	{
 		if (string.IsNullOrWhiteSpace(request.DisplayCaption))
 		{
@@ -80,10 +77,7 @@ public sealed class CustomersController(ICustomerService customers) : Controller
 	}
 
 	[HttpPut("{id:int}/activation")]
-	public async Task<ActionResult<CustomerResponse>> SetActivation(
-		int id,
-		[FromBody] CustomerActivationRequest request,
-		CancellationToken ct = default)
+	public async Task<ActionResult<CustomerResponse>> SetActivation(int id, [FromBody] CustomerActivationRequest request, CancellationToken ct = default)
 	{
 		if (request.IsActive is null)
 		{

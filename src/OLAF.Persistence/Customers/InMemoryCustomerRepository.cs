@@ -51,6 +51,7 @@ public sealed class InMemoryCustomerRepository : ICustomerRepository
 	{
 		ct.ThrowIfCancellationRequested();
 		_customers.TryGetValue(id, out var customer);
+
 		return Task.FromResult(customer);
 	}
 
