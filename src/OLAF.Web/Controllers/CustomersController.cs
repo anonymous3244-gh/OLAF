@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using OLAF.Contracts.Application.Customers;
 using OLAF.Domain.Customers;
 using OLAF.Web.Authorization;
-using OLAF.Web.Htmx;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading;
@@ -17,26 +16,20 @@ namespace OLAF.Web.Controllers;
 public sealed class CustomersController(ICustomerService customers) : Controller
 {
 	[HttpGet]
-	[CanReturnHtmx]
 	public async Task<ActionResult<CustomerSearchResponse>> Search(
 		[FromQuery(Name = "s")] string? searchText,
 		[FromQuery] bool includeInactive = false,
 		CancellationToken ct = default)
 	{
 		var result = await customers.SearchAsync(searchText, includeInactive, ct);
-
 		return new CustomerSearchResponse(result.Select(CustomerResponse.From).ToArray());
 	}
 
 	[HttpGet("{id:int}")]
-	[CanReturnHtmx]
 	public async Task<ActionResult<CustomerResponse>> Get(int id, CancellationToken ct = default)
 	{
 		var customer = await customers.GetByIdAsync(id, ct);
-
-		return customer is null
-			? NotFound()
-			: CustomerResponse.From(customer);
+		return customer is null ? NotFound() : CustomerResponse.From(customer);
 	}
 
 	[HttpPost]
@@ -71,9 +64,7 @@ public sealed class CustomersController(ICustomerService customers) : Controller
 			CurrentUser(),
 			ct);
 
-		return customer is null
-			? NotFound()
-			: CustomerResponse.From(customer);
+		return customer is null ? NotFound() : CustomerResponse.From(customer);
 	}
 
 	[HttpPut("{id:int}/activation")]
@@ -86,10 +77,7 @@ public sealed class CustomersController(ICustomerService customers) : Controller
 		}
 
 		var customer = await customers.SetActiveAsync(id, request.IsActive.Value, CurrentUser(), ct);
-
-		return customer is null
-			? NotFound()
-			: CustomerResponse.From(customer);
+		return customer is null ? NotFound() : CustomerResponse.From(customer);
 	}
 
 	private string CurrentUser()

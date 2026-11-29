@@ -1,0 +1,30 @@
+@model OLAF.Web.Pages.CustomersModel
+<form method="post" asp-page-handler="Save"
+	  hx-post="?handler=Save"
+	  hx-target="#customersResults"
+	  hx-swap="outerHTML">
+	<div class="reservation-dialog-header">
+		<div>
+			<p class="dialog-eyebrow">CUSTOMER MANAGEMENT</p>
+			<h2>@(Model.CustomerId.HasValue ? "Edit customer" : "New customer")</h2>
+		</div>
+		<button class="facility-panel-close" type="button" data-close-customer-dialog aria-label="Close dialog">×</button>
+	</div>
+	<div class="reservation-form-grid">
+		<input type="hidden" asp-for="CustomerId">
+		<input type="hidden" asp-for="FilterSearchText">
+		<input type="hidden" asp-for="FilterIncludeInactive">
+		<label class="form-wide">
+			Display caption *
+			<input asp-for="DisplayCaption" required autocomplete="off">
+			<span asp-validation-for="DisplayCaption" class="field-validation-error"></span>
+		</label>
+		<label class="form-wide">Phone <input asp-for="Phone" type="text"></label>
+		<label class="form-wide">Email <input asp-for="Email" type="text"></label>
+		<label class="form-wide">Notes <textarea asp-for="Notes" rows="4"></textarea></label>
+	</div>
+	<div class="reservation-dialog-footer">
+		<button class="subtle-button" type="button" data-close-customer-dialog>Cancel</button>
+		<button class="primary-button" type="submit">Save customer</button>
+	</div>
+</form>

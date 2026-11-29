@@ -6,52 +6,40 @@
 <section class="customers-page">
 	<div class="customers-toolbar">
 		<div><h2>Customer directory</h2><p>Manage customer details and keep operational notes.</p></div>
-		<button class="primary-button" id="createCustomerButton" type="button">＋ New customer</button>
+		<button class="primary-button" type="button"
+				hx-get="?handler=Create"
+				hx-target="#customerManagementContent"
+				hx-swap="innerHTML">＋ New customer</button>
 	</div>
-	<div class="customers-search-row">
+	<form id="customersFilter" class="customers-search-row" method="get">
 		<label class="customers-search-label" for="customersSearch">Search customers</label>
-		<input id="customersSearch" type="search" placeholder="Caption, phone, email…" autocomplete="off">
-		<label class="customers-inactive-toggle"><input id="includeInactive" type="checkbox"> Include inactive</label>
-	</div>
-	<div id="customersStatus" class="customers-status" role="status" aria-live="polite"></div>
-	<div id="customersList" class="customers-list">
-		@foreach (var customer in Model.Customers)
-		{
-			<article class="customer-card">
-				<div class="customer-card-main">
-					<div class="customer-card-heading"><h3>@customer.DisplayCaption</h3><span class="customer-state @(customer.IsActive ? "active" : "inactive")">@(customer.IsActive ? "Active" : "Inactive")</span></div>
-					<p class="customer-contact">@customer.Phone @customer.Email</p>
-					@if (!string.IsNullOrWhiteSpace(customer.Notes)) { <p class="customer-notes">@customer.Notes</p> }
-				</div>
-				<div class="customer-card-actions">
-					<button type="button" class="secondary-button edit-customer" data-id="@customer.Id">Edit</button>
-					<button type="button" class="secondary-button toggle-customer" data-id="@customer.Id">@(customer.IsActive ? "Deactivate" : "Activate")</button>
-				</div>
-			</article>
-		}
-	</div>
-</section>
-<dialog class="customer-dialog" id="customerManagementDialog" aria-labelledby="customerManagementTitle">
-	<form id="customerManagementForm">
-		<div class="reservation-dialog-header">
-			<div>
-				<p class="dialog-eyebrow">CUSTOMER MANAGEMENT</p>
-				<h2 id="customerManagementTitle">New customer</h2>
-			</div>
-			<button class="facility-panel-close" id="customerManagementClose" type="button" aria-label="Close dialog">×</button>
-		</div>
-		<div class="reservation-form-grid">
-			<label class="form-wide">Display caption * <input id="managedCustomerCaption" required autocomplete="off"></label>
-			<label class="form-wide">Phone <input id="managedCustomerPhone" type="text"></label>
-			<label class="form-wide">Email <input id="managedCustomerEmail" type="text"></label>
-			<label class="form-wide">Notes <textarea id="managedCustomerNotes" rows="4"></textarea></label>
-		</div>
-		<div class="reservation-dialog-footer">
-			<button class="subtle-button" id="customerManagementCancel" type="button">Cancel</button>
-			<button class="primary-button" type="submit">Save customer</button>
-		</div>
+		<input id="customersSearch" name="searchText" type="search" value="@Model.SearchText"
+			   placeholder="Caption, phone, email…" autocomplete="off"
+			   hx-get="?handler=Search"
+			   hx-trigger="input changed delay:300ms, search"
+			   hx-include="#customersFilter"
+			   hx-target="#customersResults"
+			   hx-swap="outerHTML">
+		<label class="customers-inactive-toggle">
+			<input id="includeInactive" name="includeInactive" type="checkbox" value="true"
+				   checked="@Model.IncludeInactive"
+				   hx-get="?handler=Search"
+				   hx-trigger="change"
+				   hx-include="#customersFilter"
+				   hx-target="#customersResults"
+				   hx-swap="outerHTML">
+			Include inactive
+		</label>
+		<noscript><button class="secondary-button" type="submit">Search</button></noscript>
 	</form>
+	@await Html.PartialAsync("~/Pages/Shared/_CustomerResults.cshtml", Model.Customers)
+</section>
+
+<dialog class="customer-dialog" id="customerManagementDialog" aria-label="Customer management">
+	<div id="customerManagementContent"></div>
 </dialog>
+
 @section Scripts {
+	<script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2" integrity="sha384-6NzMyCdh08UZ4b4M17SJJKQLdDijx4z2IqqKLKD0Q/PzCFQLpFuk3konY0WgqbTy" crossorigin="anonymous"></script>
 	<script src="~/_content/OLAF.Web/js/customers.js" asp-append-version="true"></script>
 }

@@ -1,0 +1,47 @@
+@model OLAF.Domain.Customers.Customer[]
+<div id="customersResults">
+	<div class="customers-status" role="status" aria-live="polite">
+		@Model.Length customer@(Model.Length == 1 ? "" : "s")
+	</div>
+	<div class="customers-list">
+		@if (Model.Length == 0)
+		{
+			<p class="customers-empty">No customers found.</p>
+		}
+		else
+		{
+			@foreach (var customer in Model)
+			{
+				<article class="customer-card">
+					<div class="customer-card-main">
+						<div class="customer-card-heading">
+							<h3>@customer.DisplayCaption</h3>
+							<span class="customer-state @(customer.IsActive ? "active" : "inactive")">@(customer.IsActive ? "Active" : "Inactive")</span>
+						</div>
+						<p class="customer-contact">@customer.Phone @customer.Email</p>
+						@if (!string.IsNullOrWhiteSpace(customer.Notes))
+						{
+							<p class="customer-notes">@customer.Notes</p>
+						}
+					</div>
+					<div class="customer-card-actions">
+						<button type="button" class="secondary-button"
+								hx-get="?handler=Edit&id=@customer.Id"
+								hx-target="#customerManagementContent"
+								hx-swap="innerHTML">Edit</button>
+						<form method="post" asp-page-handler="SetActivation"
+							  hx-post="?handler=SetActivation"
+							  hx-target="#customersResults"
+							  hx-swap="outerHTML">
+							<input type="hidden" name="id" value="@customer.Id">
+							<input type="hidden" name="isActive" value="@(!customer.IsActive)">
+							<input type="hidden" name="searchText" value="@Context.Request.Query["searchText"]">
+							<input type="hidden" name="includeInactive" value="@Context.Request.Query["includeInactive"]">
+							<button type="submit" class="secondary-button">@(customer.IsActive ? "Deactivate" : "Activate")</button>
+						</form>
+					</div>
+				</article>
+			}
+		}
+	</div>
+</div>
