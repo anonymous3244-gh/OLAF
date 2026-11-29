@@ -57,15 +57,19 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		return Partial("_CustomerResults", result);
 	}
 
-	public IActionResult OnGetCreate()
+	public IActionResult OnGetCreate(string? searchText, bool includeInactive)
 	{
+		SearchText = searchText;
+		IncludeInactive = includeInactive;
 		ResetEditor();
 		Response.Headers["HX-Trigger-After-Swap"] = "customerEditorLoaded";
 		return EditorPartial();
 	}
 
-	public async Task<IActionResult> OnGetEditAsync(int id, CancellationToken ct = default)
+	public async Task<IActionResult> OnGetEditAsync(int id, string? searchText, bool includeInactive, CancellationToken ct = default)
 	{
+		SearchText = searchText;
+		IncludeInactive = includeInactive;
 		var customer = await customers.GetByIdAsync(id, ct);
 		if (customer is null) return NotFound();
 
