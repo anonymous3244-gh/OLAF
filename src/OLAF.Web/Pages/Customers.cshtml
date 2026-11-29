@@ -7,16 +7,16 @@
 	<div class="customers-toolbar">
 		<div><h2>Customer directory</h2><p>Manage customer details and keep operational notes.</p></div>
 		<button class="primary-button" type="button"
-				hx-get="?handler=Create"
+				hx-get="/Customers?handler=Create"
 				hx-target="#customerManagementContent"
 				hx-include="#customersFilter"
 				hx-swap="innerHTML">＋ New customer</button>
 	</div>
 	<form id="customersFilter" class="customers-search-row" method="get">
 		<label class="customers-search-label" for="customersSearch">Search customers</label>
-		<input id="customersSearch" name="searchText" type="search" value="@Model.SearchText"
+		<input id="customersSearch" name="s" type="search" value="@Model.SearchText"
 			   placeholder="Caption, phone, email…" autocomplete="off"
-			   hx-get="?handler=Search"
+			   hx-get="/api/v1/customers/directory"
 			   hx-trigger="input changed delay:300ms, search"
 			   hx-include="#customersFilter"
 			   hx-target="#customersResults"
@@ -24,7 +24,7 @@
 		<label class="customers-inactive-toggle">
 			<input id="includeInactive" name="includeInactive" type="checkbox" value="true"
 				   checked="@Model.IncludeInactive"
-				   hx-get="?handler=Search"
+				   hx-get="/api/v1/customers/directory"
 				   hx-trigger="change"
 				   hx-include="#customersFilter"
 				   hx-target="#customersResults"
@@ -33,7 +33,14 @@
 		</label>
 		<noscript><button class="secondary-button" type="submit">Search</button></noscript>
 	</form>
-	@await Html.PartialAsync("~/Pages/Shared/_CustomerResults.cshtml", new OLAF.Web.Pages.CustomerResultsModel(Model.Customers, Model.SearchText, Model.IncludeInactive))
+	<div id="customersResults"
+		 hx-get="/api/v1/customers/directory"
+		 hx-trigger="load"
+		 hx-include="#customersFilter"
+		 hx-target="this"
+		 hx-swap="outerHTML">
+		<p class="customers-empty">Loading customers…</p>
+	</div>
 </section>
 
 <dialog class="customer-dialog" id="customerManagementDialog" aria-label="Customer management">

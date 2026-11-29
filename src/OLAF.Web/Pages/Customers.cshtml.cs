@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
@@ -12,12 +13,9 @@ using System.Threading.Tasks;
 
 namespace OLAF.Web.Pages;
 
-public sealed record CustomerResultsModel(Customer[] Customers, string? SearchText, bool IncludeInactive);
-
 [Authorize(Policy = AuthorizationPolicies.Manager)]
 public sealed class CustomersModel(ICustomerService customers) : PageModel
 {
-	public Customer[] Customers { get; private set; } = [];
 	public string? SearchText { get; private set; }
 	public bool IncludeInactive { get; private set; }
 
@@ -44,39 +42,30 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 	[BindProperty]
 	public bool FilterIncludeInactive { get; set; }
 
-	public async Task OnGetAsync(string? searchText, bool includeInactive, CancellationToken ct = default)
+	public void OnGet(string? s, bool includeInactive)
 	{
-		SearchText = searchText;
+		SearchText = s;
 		IncludeInactive = includeInactive;
-		Customers = await customers.SearchAsync(searchText, includeInactive, ct);
 	}
 
-	public async Task<IActionResult> OnGetSearchAsync(string? searchText, bool includeInactive, CancellationToken ct = default)
+	public IActionResult OnGetCreate(string? s, bool includeInactive)
 	{
-		SearchText = searchText;
-		IncludeInactive = includeInactive;
-		var result = await customers.SearchAsync(searchText, includeInactive, ct);
-		return Partial("_CustomerResults", new CustomerResultsModel(result, searchText, includeInactive));
-	}
-
-	public IActionResult OnGetCreate(string? searchText, bool includeInactive)
-	{
-		SearchText = searchText;
+		SearchText = s;
 		IncludeInactive = includeInactive;
 		ResetEditor();
 		Response.Headers["HX-Trigger-After-Swap"] = "customerEditorLoaded";
 		return EditorPartial();
 	}
 
-	public async Task<IActionResult> OnGetEditAsync(int id, string? searchText, bool includeInactive, CancellationToken ct = default)
+	public async Task<IActionResult> OnGetEditAsync(int id, string? s, bool includeInactive, CancellationToken ct = default)
 	{
-		SearchText = searchText;
+		SearchText = s;
 		IncludeInactive = includeInactive;
 		var customer = await customers.GetByIdAsync(id, ct);
 		if (customer is null) return NotFound();
 
 		CustomerId = customer.Id;
-		FilterSearchText = searchText;
+		FilterSearchText = s;
 		FilterIncludeInactive = includeInactive;
 		DisplayCaption = customer.DisplayCaption;
 		Phone = customer.Phone;
@@ -116,17 +105,12 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 				ct);
 		}
 
-		Response.Headers["HX-Trigger"] = "customerSaved";
-		var result = await customers.SearchAsync(FilterSearchText, FilterIncludeInactive, ct);
-		return Partial("_CustomerResults", new CustomerResultsModel(result, FilterSearchText, FilterIncludeInactive));
+		Response.StatusCode = StatusCodes.Status204NoContent;
+		Response.Headers["HX-Trigger"] = "customerSaved, customersRefresh";
+		return new EmptyResult();
 	}
 
-	public async Task<IActionResult> OnPostSetActivationAsync(
-		int id,
-		bool isActive,
-		string? searchText,
-		bool includeInactive,
-		CancellationToken ct = default)
+	public async Task<IActionResult> OnPostSetActivationAsync(int id, bool isActive, CancellationToken ct = default)
 	{
 		var updatedBy = User.FindFirstValue(ClaimTypes.NameIdentifier)
 			?? throw new System.InvalidOperationException("The authenticated user identifier is missing.");
@@ -134,8 +118,9 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		var customer = await customers.SetActiveAsync(id, isActive, updatedBy, ct);
 		if (customer is null) return NotFound();
 
-		var result = await customers.SearchAsync(searchText, includeInactive, ct);
-		return Partial("_CustomerResults", new CustomerResultsModel(result, searchText, includeInactive));
+		Response.StatusCode = StatusCodes.Status204NoContent;
+		Response.Headers["HX-Trigger"] = "customersRefresh";
+		return new EmptyResult();
 	}
 
 	private void ResetEditor()
