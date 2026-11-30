@@ -31,7 +31,7 @@
 					</div>
 					<div class="customer-card-actions">
 						<button type="button" class="secondary-button"
-								hx-get="/Customers?handler=Edit&id=@customer.Id"
+								hx-get="/Customers?handler=Edit&amp;id=@customer.Id"
 								hx-target="#customerManagementContent"
 								hx-include="#customersFilter"
 								hx-swap="innerHTML">Edit</button>
@@ -40,7 +40,7 @@
 							  hx-target="#customersResults"
 							  hx-swap="outerHTML">
 							<input type="hidden" name="id" value="@customer.Id">
-							<input type="hidden" name="isActive" value="@(!customer.IsActive)">
+							<input type="hidden" name="isActive" value="@((!customer.IsActive).ToString().ToLower())">
 							<button type="submit" class="secondary-button">@(customer.IsActive ? "Deactivate" : "Activate")</button>
 						</form>
 					</div>
