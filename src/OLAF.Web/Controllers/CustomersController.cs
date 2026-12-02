@@ -61,10 +61,7 @@ public sealed class CustomersController(ICustomerService customerService) : Cont
 			return ValidationProblem(ModelState);
 		}
 
-		var customer = await customerService.CreateAsync(
-			new CreateCustomerInput(request.DisplayCaption, request.Phone, request.Email, request.Notes),
-			CurrentUser(),
-			ct);
+		var customer = await CreateCustomerAsync(request, ct);
 
 		return CreatedAtAction(nameof(Get), new { id = customer.Id }, CustomerResponse.From(customer));
 	}
@@ -82,10 +79,7 @@ public sealed class CustomersController(ICustomerService customerService) : Cont
 			return ValidationProblem(ModelState);
 		}
 
-		var customer = await customerService.CreateAsync(
-			new CreateCustomerInput(request.DisplayCaption, request.Phone, request.Email, request.Notes),
-			CurrentUser(),
-			ct);
+		var customer = await CreateCustomerAsync(request, ct);
 
 		return CustomerResponse.From(customer);
 	}
@@ -131,6 +125,16 @@ public sealed class CustomersController(ICustomerService customerService) : Cont
 		=> (await customerService.SearchAsync(searchText, includeInactive, ct))
 			.Select(CustomerResponse.From)
 			.ToArray();
+
+	private async Task<CustomerResponse> CreateCustomerAsync(CustomerCreateRequest request, CancellationToken ct)
+	{
+		var customer = await customerService.CreateAsync(
+			new CreateCustomerInput(request.DisplayCaption, request.Phone, request.Email, request.Notes),
+			CurrentUser(),
+			ct);
+
+		return CustomerResponse.From(customer);
+	}
 
 	private string CurrentUser()
 		=> User.FindFirstValue(ClaimTypes.NameIdentifier)
