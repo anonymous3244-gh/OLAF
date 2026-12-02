@@ -442,6 +442,12 @@
       return;
     }
 
+    if (selectedCustomerId && selectedCustomerRecord
+        && customerSearch.value === selectedCustomerRecord.displayCaption) {
+      customerSearchResults.hidden = true;
+      return;
+    }
+
     customerSearchResults.hidden = !customerSearch.value.trim();
   });
 
@@ -451,9 +457,20 @@
     customerSearchResults.hidden = false;
   });
 
+  const customerFormError = document.getElementById('customerFormError');
+  const showCustomerFormError = () => {
+    if (!customerFormError) return;
+    customerFormError.textContent = 'Customer could not be created. Please check the details and try again.';
+    customerFormError.hidden = false;
+  };
   document.body.addEventListener('htmx:responseError', (event) => {
-    if (event.detail.elt !== customerForm) return;
-    customerSelectionHint.textContent = 'Customer could not be created. Please check the details and try again.';
+    if (event.detail.elt === customerForm) showCustomerFormError();
+  });
+  document.body.addEventListener('htmx:sendError', (event) => {
+    if (event.detail.elt === customerForm) showCustomerFormError();
+  });
+  customerForm?.addEventListener('input', () => {
+    if (customerFormError) customerFormError.hidden = true;
   });
   const selectCustomer = (customer) => {
     if (!customers.some((existing) => existing.id === customer.id)) customers.push(customer);
