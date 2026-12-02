@@ -1,0 +1,10 @@
+@model OLAF.Web.Controllers.CustomerResponse
+<button type="button" class="customer-search-option" role="option"
+		data-customer-picker-selection="true"
+		data-customer-id="@Model.Id"
+		data-customer-caption="@Model.DisplayCaption"
+		data-customer-phone="@Model.Phone"
+		data-customer-email="@Model.Email">
+	<strong>@Model.DisplayCaption</strong>
+	<span>@Model.Phone @Model.Email</span>
+</button>

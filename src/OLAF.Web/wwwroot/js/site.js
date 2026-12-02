@@ -333,9 +333,6 @@
   const customerDialog = document.getElementById('customerDialog');
   const customerForm = document.getElementById('customerForm');
   const customerName = document.getElementById('customerName');
-  const customerPhone = document.getElementById('customerPhone');
-  const customerEmail = document.getElementById('customerEmail');
-  const customerNotes = document.getElementById('customerNotes');
   const reservationUnits = facilityCheckboxes.map((checkbox) => ({ id: checkbox.value, label: checkbox.closest('.facility-option').querySelector('strong').textContent }));
   let editingReservation = null;
   let selectedCustomerId = null;
@@ -430,9 +427,23 @@
   });
 
   document.body.addEventListener('htmx:afterSwap', (event) => {
-    if (event.detail.target === customerSearchResults) {
-      customerSearchResults.hidden = !customerSearch.value.trim();
+    if (event.detail.target !== customerSearchResults) return;
+
+    const createdCustomer = customerSearchResults.querySelector('[data-customer-picker-selection]');
+    if (createdCustomer) {
+      selectCustomer({
+        id: Number(createdCustomer.dataset.customerId),
+        displayCaption: createdCustomer.dataset.customerCaption,
+        phone: createdCustomer.dataset.customerPhone || null,
+        email: createdCustomer.dataset.customerEmail || null
+      });
+      closeCustomerDialog();
+      customerSearchResults.hidden = true;
+      customerSearch.focus();
+      return;
     }
+
+    customerSearchResults.hidden = !customerSearch.value.trim();
   });
 
   document.body.addEventListener('htmx:responseError', (event) => {
@@ -526,30 +537,9 @@
   document.getElementById('customerCancel')?.addEventListener('click', closeCustomerDialog);
   customerDialog?.addEventListener('cancel', (event) => event.preventDefault());
   customerDialog?.addEventListener('click', (event) => { if (event.target === customerDialog) event.preventDefault(); });
-  customerForm?.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (!customerForm.reportValidity()) return;
-    const payload = {
-      displayCaption: customerName.value,
-      phone: customerPhone.value || null,
-      email: customerEmail.value || null,
-      notes: customerNotes?.value || null
-    };
-    try {
-      const response = await fetch('/api/v1/customers', {
-        method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (!response.ok) throw new Error('Customer could not be created (' + response.status + ').');
-      const customer = await response.json();
-      closeCustomerDialog();
-      selectCustomer(customer);
-      customerSearchResults.hidden = true;
-      customerSearch.focus();
-    } catch (error) {
-      customerSelectionHint.textContent = error.message;
-    }
+  document.body.addEventListener('htmx:responseError', (event) => {
+    if (event.detail.elt !== customerForm) return;
+    customerSelectionHint.textContent = 'Customer could not be created. Please check the details and try again.';
   });
 
   const setReservationData = (element, data) => {

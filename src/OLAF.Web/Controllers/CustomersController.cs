@@ -69,6 +69,28 @@ public sealed class CustomersController(ICustomerService customerService) : Cont
 		return CreatedAtAction(nameof(Get), new { id = customer.Id }, CustomerResponse.From(customer));
 	}
 
+	[HttpPost("picker")]
+	[CanReturnHtmx]
+	[ValidateAntiForgeryToken]
+	public async Task<ActionResult<CustomerResponse>> CreateFromPicker(
+		[FromForm] CustomerCreateRequest request,
+		CancellationToken ct = default)
+	{
+		if (string.IsNullOrWhiteSpace(request.DisplayCaption))
+		{
+			ModelState.AddModelError(nameof(request.DisplayCaption), "A customer display caption is required.");
+			return ValidationProblem(ModelState);
+		}
+
+		var customer = await customerService.CreateAsync(
+			new CreateCustomerInput(request.DisplayCaption, request.Phone, request.Email, request.Notes),
+			CurrentUser(),
+			ct);
+
+		return CustomerResponse.From(customer);
+	}
+
+
 	[HttpPut("{id:int}")]
 	public async Task<ActionResult<CustomerResponse>> Update(int id, [FromBody] CustomerUpdateRequest request, CancellationToken ct = default)
 	{

@@ -149,7 +149,11 @@
 		</form>
 	</dialog>
 	<dialog class="customer-dialog" id="customerDialog" aria-labelledby="customerDialogTitle">
-		<form id="customerForm">
+		<form id="customerForm"
+			hx-post="/api/v1/customers/picker"
+			hx-target="#customerSearchResults"
+			hx-swap="innerHTML">
+			@Html.AntiForgeryToken()
 			<div class="reservation-dialog-header">
 				<div>
 					<p class="dialog-eyebrow">CUSTOMER MANAGEMENT</p>
