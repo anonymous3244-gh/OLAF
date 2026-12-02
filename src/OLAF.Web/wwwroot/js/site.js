@@ -338,7 +338,6 @@
   let selectedCustomerId = null;
   let selectedCustomerRecord = null;
   let customers = [];
-  let customerSearchSequence = 0;
 
   // Make the illustrative reservations editable too, using their displayed calendar dates.
   document.querySelectorAll('.desktop-calendar .reservation').forEach((element) => {
@@ -450,6 +449,11 @@
     if (event.detail.elt !== customerSearch) return;
     customerSearchResults.textContent = 'Customer search failed. Please try again.';
     customerSearchResults.hidden = false;
+  });
+
+  document.body.addEventListener('htmx:responseError', (event) => {
+    if (event.detail.elt !== customerForm) return;
+    customerSelectionHint.textContent = 'Customer could not be created. Please check the details and try again.';
   });
   const selectCustomer = (customer) => {
     if (!customers.some((existing) => existing.id === customer.id)) customers.push(customer);
