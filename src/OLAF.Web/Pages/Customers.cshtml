@@ -7,9 +7,8 @@
 	<div class="customers-toolbar">
 		<div><h2>Customer directory</h2><p>Manage customer details and keep operational notes.</p></div>
 		<button class="primary-button" type="button"
-				hx-get="/Customers?handler=Create"
-				hx-target="#customerManagementContent"
-				hx-include="#customersFilter"
+				hx-get="/api/v1/customers/new?returnTo=directory"
+				hx-target="#customerDialogContent"
 				hx-swap="innerHTML">＋ New customer</button>
 	</div>
 	<form id="customersFilter" class="customers-search-row" method="get">
@@ -43,10 +42,3 @@
 	</div>
 </section>
 
-<dialog class="customer-dialog" id="customerManagementDialog" aria-label="Customer management">
-	<div id="customerManagementContent"></div>
-</dialog>
-
-@section Scripts {
-	<script src="~/_content/OLAF.Web/js/customers.js" asp-append-version="true"></script>
-}

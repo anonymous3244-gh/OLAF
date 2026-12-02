@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 using OLAF.Contracts.Application.Customers;
 using OLAF.Domain.Customers;
@@ -9,13 +10,18 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Text.Json;
+using Microsoft.Extensions.Options;
 
 namespace OLAF.Web.Controllers;
 
 [ApiController]
 [Authorize(Policy = AuthorizationPolicies.Manager)]
 [Route("api/v1/customers")]
-public sealed class CustomersController(ICustomerService customerService) : Controller
+public sealed class CustomersController(
+	ICustomerService customerService,
+	IAntiforgery antiforgery,
+	IOptions<JsonOptions> jsonOptions) : Controller
 {
 	[HttpGet]
 	[CanReturnHtmx]
@@ -52,34 +58,69 @@ public sealed class CustomersController(ICustomerService customerService) : Cont
 			: CustomerResponse.From(customer);
 	}
 
-	[HttpPost]
-	public async Task<ActionResult<CustomerResponse>> Create([FromBody] CustomerCreateRequest request, CancellationToken ct = default)
-	{
-		if (string.IsNullOrWhiteSpace(request.DisplayCaption))
-		{
-			ModelState.AddModelError(nameof(request.DisplayCaption), "A customer display caption is required.");
-			return ValidationProblem(ModelState);
-		}
-
-		var customer = await CreateCustomerAsync(request, ct);
-
-		return CreatedAtAction(nameof(Get), new { id = customer.Id }, CustomerResponse.From(customer));
-	}
-
-	[HttpPost("picker")]
+	[HttpGet("new")]
 	[CanReturnHtmx]
-	[ValidateAntiForgeryToken]
-	public async Task<ActionResult<CustomerResponse>> CreateFromPicker(
-		[FromForm] CustomerCreateRequest request,
-		CancellationToken ct = default)
+	public ActionResult<CustomerCreateFormModel> New([FromQuery] string? returnTo = null)
+		=> new CustomerCreateFormModel(returnTo == "directory" ? "directory" : "reservation");
+
+	[HttpPost]
+	[CanReturnHtmx]
+	public async Task<ActionResult<CustomerResponse>> Create(CancellationToken ct = default)
 	{
-		if (string.IsNullOrWhiteSpace(request.DisplayCaption))
+		CustomerCreateRequest? request;
+		var returnTo = "reservation";
+
+		if (Request.HasFormContentType)
 		{
-			ModelState.AddModelError(nameof(request.DisplayCaption), "A customer display caption is required.");
+			try
+			{
+				await antiforgery.ValidateRequestAsync(HttpContext);
+			}
+			catch (AntiforgeryValidationException)
+			{
+				return BadRequest();
+			}
+
+			var form = await Request.ReadFormAsync(ct);
+			returnTo = form["returnTo"] == "directory" ? "directory" : "reservation";
+			request = new CustomerCreateRequest(
+				form["displayCaption"].ToString(),
+				form["phone"].ToString(),
+				form["email"].ToString(),
+				form["notes"].ToString());
+		}
+		else if (Request.ContentType?.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) == true)
+		{
+			try
+			{
+				request = await JsonSerializer.DeserializeAsync<CustomerCreateRequest>(
+					Request.Body,
+					jsonOptions.Value.JsonSerializerOptions,
+					ct);
+			}
+			catch (JsonException)
+			{
+				return BadRequest();
+			}
+		}
+		else
+		{
+			return StatusCode(StatusCodes.Status415UnsupportedMediaType);
+		}
+
+		if (request is null || string.IsNullOrWhiteSpace(request.DisplayCaption))
+		{
+			ModelState.AddModelError(nameof(CustomerCreateRequest.DisplayCaption), "A customer display caption is required.");
 			return ValidationProblem(ModelState);
 		}
 
 		var customer = await CreateCustomerAsync(request, ct);
+
+		if (Request.Headers.ContainsKey("HX-Request") && returnTo == "directory")
+		{
+			Response.Headers["HX-Reswap"] = "none";
+			Response.Headers["HX-Trigger"] = "customerSaved, customersRefresh";
+		}
 
 		return CustomerResponse.From(customer);
 	}
@@ -138,6 +179,7 @@ public sealed class CustomersController(ICustomerService customerService) : Cont
 }
 
 public sealed record CustomerCreateRequest(string DisplayCaption, string? Phone, string? Email, string? Notes);
+public sealed record CustomerCreateFormModel(string ReturnTo);
 public sealed record CustomerUpdateRequest(string DisplayCaption, string? Phone, string? Email, string? Notes);
 public sealed record CustomerActivationRequest(bool? IsActive);
 public sealed record CustomerSearchResponse(CustomerResponse[] Customers);

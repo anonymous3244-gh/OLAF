@@ -317,8 +317,6 @@
   const reservationForm = document.getElementById('reservationForm');
   const reservationType = document.getElementById('reservationType');
   const reservationUnit = document.getElementById('reservationUnit');
-  const reservationTitle = document.getElementById('reservationTitle');
-  const reservationTitleField = document.getElementById('reservationTitleField');
   const customerPickerField = document.getElementById('customerPickerField');
   const customerSearch = document.getElementById('customerSearch');
   const customerSearchResults = document.getElementById('customerSearchResults');
@@ -331,8 +329,7 @@
   const reservationDialogTitle = document.getElementById('reservationDialogTitle');
   const reservationDialogEyebrow = document.getElementById('reservationDialogEyebrow');
   const customerDialog = document.getElementById('customerDialog');
-  const customerForm = document.getElementById('customerForm');
-  const customerName = document.getElementById('customerName');
+  const customerDialogContent = document.getElementById('customerDialogContent');
   const reservationUnits = facilityCheckboxes.map((checkbox) => ({ id: checkbox.value, label: checkbox.closest('.facility-option').querySelector('strong').textContent }));
   let editingReservation = null;
   let selectedCustomerId = null;
@@ -395,15 +392,12 @@
   const updateTypeHint = () => {
     const hints = {
       customer: 'Customer reservations automatically create a cleaning task.',
-      cleaning: 'Use the title to describe the cleaning task.',
-      offline: 'Use the title to describe the maintenance or offline period.'
+      cleaning: 'This reservation will appear as a cleaning task.',
+      offline: 'This reservation blocks the unit from availability.'
     };
     const isCustomer = reservationType.value === 'customer';
     reservationTypeHint.textContent = hints[reservationType.value];
     customerPickerField.hidden = !isCustomer;
-    reservationTitleField.hidden = isCustomer;
-    reservationTitle.required = !isCustomer;
-    reservationTitle.placeholder = reservationType.value === 'cleaning' ? 'Cleaning task' : 'Maintenance / offline reason';
   };
   customerSearchResults?.addEventListener('click', (event) => {
     const option = event.target.closest('.customer-search-option');
@@ -426,6 +420,12 @@
   });
 
   document.body.addEventListener('htmx:afterSwap', (event) => {
+    if (event.detail.target === customerDialogContent) {
+      if (!customerDialog.open) customerDialog.showModal();
+      customerDialogContent.querySelector('input:not([type="hidden"])')?.focus();
+      return;
+    }
+
     if (event.detail.target !== customerSearchResults) return;
 
     const createdCustomer = customerSearchResults.querySelector('[data-customer-picker-selection]');
@@ -451,26 +451,27 @@
     customerSearchResults.hidden = !customerSearch.value.trim();
   });
 
-  document.body.addEventListener('htmx:responseError', (event) => {
-    if (event.detail.elt !== customerSearch) return;
-    customerSearchResults.textContent = 'Customer search failed. Please try again.';
-    customerSearchResults.hidden = false;
-  });
-
-  const customerFormError = document.getElementById('customerFormError');
-  const showCustomerFormError = () => {
-    if (!customerFormError) return;
-    customerFormError.textContent = 'Customer could not be created. Please check the details and try again.';
-    customerFormError.hidden = false;
+  const showCustomerFormError = (form) => {
+    const error = form.querySelector('#customerFormError');
+    if (!error) return;
+    error.textContent = 'Customer could not be created. Please check the details and try again.';
+    error.hidden = false;
   };
   document.body.addEventListener('htmx:responseError', (event) => {
-    if (event.detail.elt === customerForm) showCustomerFormError();
+    if (event.detail.elt === customerSearch) {
+      customerSearchResults.textContent = 'Customer search failed. Please try again.';
+      customerSearchResults.hidden = false;
+    }
+    if (event.detail.elt.matches?.('#customerForm')) showCustomerFormError(event.detail.elt);
   });
   document.body.addEventListener('htmx:sendError', (event) => {
-    if (event.detail.elt === customerForm) showCustomerFormError();
+    if (event.detail.elt.matches?.('#customerForm')) showCustomerFormError(event.detail.elt);
   });
-  customerForm?.addEventListener('input', () => {
-    if (customerFormError) customerFormError.hidden = true;
+  document.body.addEventListener('input', (event) => {
+    if (event.target.closest?.('#customerForm')) {
+      const error = event.target.closest('#customerForm').querySelector('#customerFormError');
+      if (error) error.hidden = true;
+    }
   });
   const selectCustomer = (customer) => {
     if (!customers.some((existing) => existing.id === customer.id)) customers.push(customer);
@@ -496,7 +497,6 @@
     reservationForm.reset();
     populateUnitOptions(unitId || reservation?.dataset.facility);
     reservationType.value = reservation?.dataset.type || 'customer';
-    reservationTitle.value = reservation?.querySelector('b')?.textContent || '';
     const startDate = reservation?.dataset.startDate || reservation?.dataset.date || dateKey(date || selectedDate);
     let endDate = reservation?.dataset.endDate || startDate;
     let startTime = reservation?.dataset.startTime || start || '09:00';
@@ -525,7 +525,7 @@
     reservationDialogEyebrow.textContent = 'RESERVATION MANAGEMENT';
     updateTypeHint();
     reservationDialog.showModal();
-    (reservationType.value === 'customer' ? customerSearch : reservationTitle).focus();
+    (reservationType.value === 'customer' ? customerSearch : reservationUnit).focus();
   };
   const closeReservationDialog = () => {
     if (reservationDialog?.open) reservationDialog.close();
@@ -548,20 +548,13 @@
     if (event.target === reservationDialog) event.preventDefault();
   });
 
-  document.getElementById('newCustomerButton')?.addEventListener('click', () => {
-    customerForm.reset();
-    customerDialog.showModal();
-    customerName.focus();
-  });
-  const closeCustomerDialog = () => { if (customerDialog.open) customerDialog.close(); };
-  document.getElementById('customerDialogClose')?.addEventListener('click', closeCustomerDialog);
-  document.getElementById('customerCancel')?.addEventListener('click', closeCustomerDialog);
+  const closeCustomerDialog = () => { if (customerDialog?.open) customerDialog.close(); };
   customerDialog?.addEventListener('cancel', (event) => event.preventDefault());
-  customerDialog?.addEventListener('click', (event) => { if (event.target === customerDialog) event.preventDefault(); });
-  document.body.addEventListener('htmx:responseError', (event) => {
-    if (event.detail.elt !== customerForm) return;
-    customerSelectionHint.textContent = 'Customer could not be created. Please check the details and try again.';
+  customerDialog?.addEventListener('click', (event) => {
+    if (event.target === customerDialog) event.preventDefault();
+    if (event.target.closest('[data-close-customer-dialog]')) closeCustomerDialog();
   });
+  document.addEventListener('customerSaved', closeCustomerDialog);
 
   const setReservationData = (element, data) => {
     element.dataset.facility = data.unitId;
@@ -624,7 +617,7 @@
     const data = {
       type: reservationType.value,
       unitId: reservationUnit.value,
-      title: isCustomer ? selectedCustomerRecord?.displayCaption : reservationTitle.value.trim(),
+      title: isCustomer ? selectedCustomerRecord?.displayCaption : reservationType.value === 'cleaning' ? 'Cleaning' : 'Offline',
       customerId: isCustomer ? selectedCustomerId : null,
       startDate: reservationStartDate.value,
       endDate: reservationEndDate.value,

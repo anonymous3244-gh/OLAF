@@ -1,0 +1,26 @@
+@model OLAF.Web.Controllers.CustomerCreateFormModel
+<form id="customerForm"
+		hx-post="/api/v1/customers"
+		hx-target="@(Model.ReturnTo == "directory" ? "#customerDialogContent" : "#customerSearchResults")"
+		hx-swap="innerHTML">
+	@Html.AntiForgeryToken()
+	<input type="hidden" name="returnTo" value="@Model.ReturnTo">
+	<div class="reservation-dialog-header">
+		<div>
+			<p class="dialog-eyebrow">CUSTOMER MANAGEMENT</p>
+			<h2>New customer</h2>
+		</div>
+		<button class="facility-panel-close" type="button" data-close-customer-dialog aria-label="Close customer dialog">×</button>
+	</div>
+	<p id="customerFormError" class="field-validation-error" role="alert" hidden></p>
+	<div class="reservation-form-grid">
+		<label class="form-wide">Display caption<input id="customerName" name="displayCaption" type="text" required autocomplete="off" placeholder="Customer caption" value="@Model.DisplayCaption"></label>
+		<label class="form-wide">Phone <span class="optional-label">Optional</span><input name="phone" type="tel" autocomplete="tel" placeholder="Phone number" value="@Model.Phone"></label>
+		<label class="form-wide">Email <span class="optional-label">Optional</span><input name="email" type="text" autocomplete="off" placeholder="Email address" value="@Model.Email"></label>
+		<label class="form-wide">Notes <span class="optional-label">Optional</span><textarea name="notes" rows="3" placeholder="Internal notes about this customer">@Model.Notes</textarea></label>
+	</div>
+	<div class="reservation-dialog-footer">
+		<button class="subtle-button" type="button" data-close-customer-dialog>Cancel</button>
+		<button class="primary-button" type="submit">Create customer</button>
+	</div>
+</form>

@@ -48,15 +48,6 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		IncludeInactive = includeInactive;
 	}
 
-	public IActionResult OnGetCreate(string? s, bool includeInactive)
-	{
-		SearchText = s;
-		IncludeInactive = includeInactive;
-		ResetEditor();
-		Response.Headers["HX-Trigger-After-Swap"] = "customerEditorLoaded";
-		return EditorPartial();
-	}
-
 	public async Task<IActionResult> OnGetEditAsync(int id, string? s, bool includeInactive, CancellationToken ct = default)
 	{
 		SearchText = s;
@@ -71,7 +62,6 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		Phone = customer.Phone;
 		Email = customer.Email;
 		Notes = customer.Notes;
-		Response.Headers["HX-Trigger-After-Swap"] = "customerEditorLoaded";
 		return EditorPartial();
 	}
 
@@ -79,7 +69,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 	{
 		if (!ModelState.IsValid)
 		{
-			Response.Headers["HX-Retarget"] = "#customerManagementContent form";
+			Response.Headers["HX-Retarget"] = "#customerDialogContent form";
 			Response.Headers["HX-Reswap"] = "outerHTML";
 			return EditorPartial();
 		}
@@ -99,10 +89,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		}
 		else
 		{
-			await customers.CreateAsync(
-				new CreateCustomerInput(DisplayCaption, Phone, Email, Notes),
-				updatedBy,
-				ct);
+			return BadRequest();
 		}
 
 		Response.StatusCode = StatusCodes.Status204NoContent;
@@ -121,17 +108,6 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		Response.StatusCode = StatusCodes.Status204NoContent;
 		Response.Headers["HX-Trigger"] = "customersRefresh";
 		return new EmptyResult();
-	}
-
-	private void ResetEditor()
-	{
-		CustomerId = null;
-		DisplayCaption = string.Empty;
-		Phone = null;
-		Email = null;
-		Notes = null;
-		FilterSearchText = SearchText;
-		FilterIncludeInactive = IncludeInactive;
 	}
 
 	private PartialViewResult EditorPartial()

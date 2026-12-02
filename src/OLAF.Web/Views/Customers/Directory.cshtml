@@ -32,7 +32,7 @@
 					<div class="customer-card-actions">
 						<button type="button" class="secondary-button"
 								hx-get="/Customers?handler=Edit&amp;id=@customer.Id"
-								hx-target="#customerManagementContent"
+								hx-target="#customerDialogContent"
 								hx-include="#customersFilter"
 								hx-swap="innerHTML">Edit</button>
 						<form method="post" asp-page="/Customers" asp-page-handler="SetActivation"
