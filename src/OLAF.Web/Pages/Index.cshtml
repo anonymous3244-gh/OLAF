@@ -6,29 +6,29 @@
 
 <section class="calendar-page" aria-label="Calendar prototype">
 	<div class="calendar-sticky-controls">
-	<div class="calendar-toolbar">
-		<div class="calendar-controls">
-			<div class="date-navigation">
-				<button class="subtle-button today-button" type="button" id="todayButton">Today</button>
-				<button class="square-button" type="button" id="previousDay" aria-label="Previous period">‹</button>
-				<button class="square-button" type="button" id="nextDay" aria-label="Next period">›</button>
-				<strong class="date-range" id="dateRange">June 15 – 21, 2026</strong>
+		<div class="calendar-toolbar">
+			<div class="calendar-controls">
+				<div class="date-navigation">
+					<button class="subtle-button today-button" type="button" id="todayButton">Today</button>
+					<button class="square-button" type="button" id="previousDay" aria-label="Previous period">‹</button>
+					<button class="square-button" type="button" id="nextDay" aria-label="Next period">›</button>
+					<strong class="date-range" id="dateRange">June 15 – 21, 2026</strong>
+				</div>
+				<button class="subtle-button date-picker-button" type="button" aria-label="Choose date">▦ <span>Choose date</span></button>
+				<button class="primary-button" id="newReservationButton" type="button"><span>＋</span> New reservation</button>
 			</div>
-			<button class="subtle-button date-picker-button" type="button" aria-label="Choose date">▦ <span>Choose date</span></button>
-			<button class="primary-button" id="newReservationButton" type="button"><span>＋</span> New reservation</button>
 		</div>
-	</div>
 
-	<div class="calendar-meta">
-		<button class="facility-filter" id="facilityFilterButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="facilityPanel">
-  <span class="filter-icon">☷</span><span id="facilityFilterLabel">All facilities</span><span class="filter-count" id="facilityFilterCount">4</span><span class="chevron">⌄</span>
-</button>
-		<div class="calendar-legend">
-			<span><i class="legend-dot customer"></i>Customer</span>
-			<span><i class="legend-dot cleaning"></i>Cleaning</span>
-			<span><i class="legend-dot offline"></i>Offline</span>
+		<div class="calendar-meta">
+			<button class="facility-filter" id="facilityFilterButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="facilityPanel">
+				<span class="filter-icon">☷</span><span id="facilityFilterLabel">All facilities</span><span class="filter-count" id="facilityFilterCount">4</span><span class="chevron">⌄</span>
+			</button>
+			<div class="calendar-legend">
+				<span><i class="legend-dot customer"></i>Customer</span>
+				<span><i class="legend-dot cleaning"></i>Cleaning</span>
+				<span><i class="legend-dot offline"></i>Offline</span>
+			</div>
 		</div>
-	</div>
 	</div>
 
 	<div class="facility-panel-backdrop" id="facilityPanelBackdrop" hidden></div>
@@ -122,7 +122,16 @@
 				<label>Unit<select id="reservationUnit" name="unit" required></select></label>
 				<div class="form-wide customer-picker-field" id="customerPickerField">
 					<label for="customerSearch">Customer</label>
-					<div class="customer-picker-row"><input id="customerSearch" name="s" type="search" autocomplete="off" placeholder="Search by name, phone, or email" hx-get="/api/v1/customers" hx-trigger="input changed delay:300ms" hx-target="#customerSearchResults" hx-swap="innerHTML" hx-params="s" hx-sync="this:replace"><button class="secondary-icon-button" id="newCustomerButton" type="button" aria-label="Create customer" title="Create customer">＋</button></div>
+					<div class="customer-picker-row">
+						<input id="customerSearch" name="s" type="search" autocomplete="off" placeholder="Search by name, phone, or email"
+								hx-get="/api/v1/customers"
+								hx-trigger="input changed delay:300ms"
+								hx-target="#customerSearchResults"
+								hx-swap="innerHTML"
+								hx-params="s"
+								hx-sync="this:replace">
+						<button class="secondary-icon-button" id="newCustomerButton" type="button" aria-label="Create customer" title="Create customer">＋</button>
+					</div>
 					<div class="customer-search-results" id="customerSearchResults" role="listbox" hidden></div>
 					<p class="customer-selection-hint" id="customerSelectionHint">Choose an existing customer or create a new one.</p>
 				</div>
