@@ -114,12 +114,25 @@
 	<dialog class="reservation-dialog" id="reservationDialog" aria-labelledby="reservationDialogTitle">
 		<form id="reservationForm">
 			<div class="reservation-dialog-header">
-				<div><p class="dialog-eyebrow" id="reservationDialogEyebrow">RESERVATION MANAGEMENT</p><h2 id="reservationDialogTitle">New reservation</h2></div>
+				<div>
+					<p class="dialog-eyebrow" id="reservationDialogEyebrow">RESERVATION MANAGEMENT</p>
+					<h2 id="reservationDialogTitle">New reservation</h2>
+				</div>
 				<button class="facility-panel-close" id="reservationDialogClose" type="button" aria-label="Close dialog">×</button>
 			</div>
 			<div class="reservation-form-grid">
-				<label>Reservation type<select id="reservationType" name="type"><option value="customer">Customer</option><option value="cleaning">Cleaning</option><option value="offline">Offline</option></select></label>
-				<label>Unit<select id="reservationUnit" name="unit" required></select></label>
+				<label>
+					Reservation type
+					<select id="reservationType" name="type">
+						<option value="customer">Customer</option>
+						<option value="cleaning">Cleaning</option>
+						<option value="offline">Offline</option>
+					</select>
+				</label>
+				<label>
+					Unit
+					<select id="reservationUnit" name="unit" required></select>
+				</label>
 				<div class="form-wide customer-picker-field" id="customerPickerField">
 					<label for="customerSearch">Customer</label>
 					<div class="customer-picker-row">
@@ -131,9 +144,11 @@
 								hx-params="s"
 								hx-sync="this:replace">
 						<button class="secondary-icon-button" id="newCustomerButton" type="button" aria-label="Create customer" title="Create customer"
-							hx-get="/api/v1/customers/new"
-							hx-target="#customerDialogContent"
-							hx-swap="innerHTML">＋</button>
+								hx-get="/api/v1/customers/new"
+								hx-target="#customerDialogContent"
+								hx-swap="innerHTML">
+							＋
+						</button>
 					</div>
 					<div class="customer-search-results" id="customerSearchResults" role="listbox" hidden></div>
 					<p class="customer-selection-hint" id="customerSelectionHint">Choose an existing customer or create a new one.</p>

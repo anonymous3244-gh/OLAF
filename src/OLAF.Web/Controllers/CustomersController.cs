@@ -1,6 +1,8 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using OLAF.Contracts.Application.Customers;
 using OLAF.Domain.Customers;
 using OLAF.Web.Authorization;
@@ -8,10 +10,9 @@ using OLAF.Web.Htmx;
 using System;
 using System.Linq;
 using System.Security.Claims;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Text.Json;
-using Microsoft.Extensions.Options;
 
 namespace OLAF.Web.Controllers;
 

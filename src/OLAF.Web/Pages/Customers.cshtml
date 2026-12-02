@@ -5,39 +5,44 @@
 }
 <section class="customers-page">
 	<div class="customers-toolbar">
-		<div><h2>Customer directory</h2><p>Manage customer details and keep operational notes.</p></div>
+		<div>
+			<h2>Customer directory</h2>
+			<p>Manage customer details and keep operational notes.</p>
+		</div>
 		<button class="primary-button" type="button"
 				hx-get="/api/v1/customers/new?returnTo=directory"
 				hx-target="#customerDialogContent"
-				hx-swap="innerHTML">＋ New customer</button>
+				hx-swap="innerHTML">
+			＋ New customer
+		</button>
 	</div>
 	<form id="customersFilter" class="customers-search-row" method="get">
 		<label class="customers-search-label" for="customersSearch">Search customers</label>
 		<input id="customersSearch" name="s" type="search" value="@Model.SearchText"
-			   placeholder="Caption, phone, email…" autocomplete="off"
-			   hx-get="/api/v1/customers/directory"
-			   hx-trigger="input changed delay:300ms, search"
-			   hx-include="#customersFilter"
-			   hx-target="#customersResults"
-			   hx-swap="outerHTML">
+				placeholder="Caption, phone, email…" autocomplete="off"
+				hx-get="/api/v1/customers/directory"
+				hx-trigger="input changed delay:300ms, search"
+				hx-include="#customersFilter"
+				hx-target="#customersResults"
+				hx-swap="outerHTML">
 		<label class="customers-inactive-toggle">
 			<input id="includeInactive" name="includeInactive" type="checkbox" value="true"
-				   checked="@Model.IncludeInactive"
-				   hx-get="/api/v1/customers/directory"
-				   hx-trigger="change"
-				   hx-include="#customersFilter"
-				   hx-target="#customersResults"
-				   hx-swap="outerHTML">
+					checked="@Model.IncludeInactive"
+					hx-get="/api/v1/customers/directory"
+					hx-trigger="change"
+					hx-include="#customersFilter"
+					hx-target="#customersResults"
+					hx-swap="outerHTML">
 			Include inactive
 		</label>
 		<noscript><button class="secondary-button" type="submit">Search</button></noscript>
 	</form>
 	<div id="customersResults"
-		 hx-get="/api/v1/customers/directory"
-		 hx-trigger="load"
-		 hx-include="#customersFilter"
-		 hx-target="this"
-		 hx-swap="outerHTML">
+			hx-get="/api/v1/customers/directory"
+			hx-trigger="load"
+			hx-include="#customersFilter"
+			hx-target="this"
+			hx-swap="outerHTML">
 		<p class="customers-empty">Loading customers…</p>
 	</div>
 </section>
