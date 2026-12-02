@@ -431,7 +431,7 @@
 
   document.body.addEventListener('htmx:afterSwap', (event) => {
     if (event.detail.target === customerSearchResults) {
-      customerSearchResults.hidden = false;
+      customerSearchResults.hidden = !customerSearch.value.trim();
     }
   });
 
@@ -453,7 +453,10 @@
     selectedCustomerRecord = null;
     customerSelectionHint.textContent = 'Choose an existing customer or create a new one.';
   };
-  customerSearch?.addEventListener('input', clearCustomerSelection);
+  customerSearch?.addEventListener('input', () => {
+    clearCustomerSelection();
+    if (!customerSearch.value.trim()) customerSearchResults.hidden = true;
+  });
 
   const openReservationDialog = ({ date, start, end, unitId, reservation } = {}) => {
     if (!reservationDialog) return;
