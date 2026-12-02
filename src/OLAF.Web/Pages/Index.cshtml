@@ -122,7 +122,7 @@
 				<label>Unit<select id="reservationUnit" name="unit" required></select></label>
 				<div class="form-wide customer-picker-field" id="customerPickerField">
 					<label for="customerSearch">Customer</label>
-					<div class="customer-picker-row"><input id="customerSearch" type="search" autocomplete="off" placeholder="Search by name, phone, or email"><button class="secondary-icon-button" id="newCustomerButton" type="button" aria-label="Create customer" title="Create customer">＋</button></div>
+					<div class="customer-picker-row"><input id="customerSearch" name="s" type="search" autocomplete="off" placeholder="Search by name, phone, or email" hx-get="/api/v1/customers" hx-trigger="input changed delay:300ms" hx-target="#customerSearchResults" hx-swap="innerHTML" hx-params="s"><button class="secondary-icon-button" id="newCustomerButton" type="button" aria-label="Create customer" title="Create customer">＋</button></div>
 					<div class="customer-search-results" id="customerSearchResults" role="listbox" hidden></div>
 					<p class="customer-selection-hint" id="customerSelectionHint">Choose an existing customer or create a new one.</p>
 				</div>

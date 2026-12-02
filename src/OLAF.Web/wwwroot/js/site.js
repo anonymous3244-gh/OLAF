@@ -409,47 +409,39 @@
     reservationTitle.required = !isCustomer;
     reservationTitle.placeholder = reservationType.value === 'cleaning' ? 'Cleaning task' : 'Maintenance / offline reason';
   };
-  const renderCustomerSearch = async () => {
-    if (!customerSearchResults) return;
-    const query = customerSearch.value.trim();
-    const requestSequence = ++customerSearchSequence;
-    customerSearchResults.replaceChildren();
-    if (!query) { customerSearchResults.hidden = true; return; }
-    try {
-      const response = await fetch('/api/v1/customers?s=' + encodeURIComponent(query), { credentials: 'same-origin' });
-      if (!response.ok) throw new Error('Customer search failed.');
-      const result = await response.json();
-      if (requestSequence !== customerSearchSequence || query !== customerSearch.value.trim()) return;
-      const matches = result.customers || [];
-      customers = matches;
-    matches.forEach((customer) => {
-      const option = document.createElement('button');
-      option.type = 'button';
-      option.className = 'customer-search-option';
-      option.setAttribute('role', 'option');
-      option.innerHTML = '<strong></strong><span></span>';
-      option.querySelector('strong').textContent = customer.displayCaption;
-      option.querySelector('span').textContent = [customer.phone, customer.email].filter(Boolean).join(' · ') || 'No contact details';
-      option.addEventListener('click', () => selectCustomer(customer));
-      customerSearchResults.appendChild(option);
+  customerSearchResults?.addEventListener('click', (event) => {
+    const option = event.target.closest('.customer-search-option');
+    if (!option) return;
+
+    selectCustomer({
+      id: Number(option.dataset.customerId),
+      displayCaption: option.dataset.customerCaption,
+      phone: option.dataset.customerPhone || null,
+      email: option.dataset.customerEmail || null
     });
-    if (query && !matches.length) {
-      const empty = document.createElement('p');
-      empty.className = 'customer-search-empty';
-      empty.textContent = 'No matching customer. Use ＋ to create a new one.';
-      customerSearchResults.appendChild(empty);
+  });
+
+  document.body.addEventListener('htmx:beforeRequest', (event) => {
+    if (event.detail.elt !== customerSearch) return;
+    if (!customerSearch.value.trim()) {
+      event.preventDefault();
+      customerSearchResults.hidden = true;
     }
-      customerSearchResults.hidden = false;
-    } catch (error) {
-      if (requestSequence !== customerSearchSequence) return;
-      const failed = document.createElement('p');
-      failed.className = 'customer-search-empty';
-      failed.textContent = error.message;
-      customerSearchResults.appendChild(failed);
+  });
+
+  document.body.addEventListener('htmx:afterSwap', (event) => {
+    if (event.detail.target === customerSearchResults) {
       customerSearchResults.hidden = false;
     }
-  };
+  });
+
+  document.body.addEventListener('htmx:responseError', (event) => {
+    if (event.detail.elt !== customerSearch) return;
+    customerSearchResults.textContent = 'Customer search failed. Please try again.';
+    customerSearchResults.hidden = false;
+  });
   const selectCustomer = (customer) => {
+    if (!customers.some((existing) => existing.id === customer.id)) customers.push(customer);
     selectedCustomerId = customer.id;
     selectedCustomerRecord = customer;
     customerSearch.value = customer.displayCaption;
@@ -461,11 +453,7 @@
     selectedCustomerRecord = null;
     customerSelectionHint.textContent = 'Choose an existing customer or create a new one.';
   };
-  customerSearch?.addEventListener('input', () => {
-    clearCustomerSelection();
-    renderCustomerSearch();
-  });
-  customerSearch?.addEventListener('focus', renderCustomerSearch);
+  customerSearch?.addEventListener('input', clearCustomerSelection);
 
   const openReservationDialog = ({ date, start, end, unitId, reservation } = {}) => {
     if (!reservationDialog) return;
