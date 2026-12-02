@@ -126,15 +126,11 @@ public sealed class CustomersController(ICustomerService customerService) : Cont
 			.Select(CustomerResponse.From)
 			.ToArray();
 
-	private async Task<CustomerResponse> CreateCustomerAsync(CustomerCreateRequest request, CancellationToken ct)
-	{
-		var customer = await customerService.CreateAsync(
+	private Task<Customer> CreateCustomerAsync(CustomerCreateRequest request, CancellationToken ct)
+		=> customerService.CreateAsync(
 			new CreateCustomerInput(request.DisplayCaption, request.Phone, request.Email, request.Notes),
 			CurrentUser(),
 			ct);
-
-		return CustomerResponse.From(customer);
-	}
 
 	private string CurrentUser()
 		=> User.FindFirstValue(ClaimTypes.NameIdentifier)
