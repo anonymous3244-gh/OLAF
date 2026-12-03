@@ -1,51 +1,46 @@
 @model OLAF.Web.Controllers.CustomerDirectoryResponse
-<div id="customersResults"
-	 hx-get="/api/v1/customers/directory"
-	 hx-trigger="customersRefresh from:body"
-	 hx-include="#customersFilter"
-	 hx-target="this"
-	 hx-swap="outerHTML">
-	<div class="customers-status" role="status" aria-live="polite">
-		@Model.Customers.Length customer@(Model.Customers.Length == 1 ? "" : "s")
-	</div>
-	<div class="customers-list">
-		@if (Model.Customers.Length == 0)
+<div class="customers-status" role="status" aria-live="polite">
+	@Model.Customers.Length customer@(Model.Customers.Length == 1 ? "" : "s")
+</div>
+<div class="customers-list">
+	@if (Model.Customers.Length == 0)
+	{
+		<p class="customers-empty">No customers found.</p>
+	}
+	else
+	{
+		@foreach (var customer in Model.Customers)
 		{
-			<p class="customers-empty">No customers found.</p>
-		}
-		else
-		{
-			@foreach (var customer in Model.Customers)
-			{
-				<article class="customer-card">
-					<div class="customer-card-main">
-						<div class="customer-card-heading">
-							<h3>@customer.DisplayCaption</h3>
-							<span class="customer-state @(customer.IsActive ? "active" : "inactive")">@(customer.IsActive ? "Active" : "Inactive")</span>
-						</div>
-						<p class="customer-contact">@customer.Phone @customer.Email</p>
-						@if (!string.IsNullOrWhiteSpace(customer.Notes))
-						{
-							<p class="customer-notes">@customer.Notes</p>
-						}
+			<article class="customer-card">
+				<div class="customer-card-main">
+					<div class="customer-card-heading">
+						<h3>@customer.DisplayCaption</h3>
+						<span class="customer-state @(customer.IsActive ? "active" : "inactive")">@(customer.IsActive ? "Active" : "Inactive")</span>
 					</div>
-					<div class="customer-card-actions">
-						<button type="button" class="secondary-button"
-								hx-get="/Customers?handler=Edit&amp;id=@customer.Id"
-								hx-target="#customerDialogContent"
-								hx-include="#customersFilter"
-								hx-swap="innerHTML">Edit</button>
-						<form method="post" asp-page="/Customers" asp-page-handler="SetActivation"
-							  hx-post="/Customers?handler=SetActivation"
-							  hx-target="#customersResults"
-							  hx-swap="outerHTML">
-							<input type="hidden" name="id" value="@customer.Id">
-							<input type="hidden" name="isActive" value="@((!customer.IsActive).ToString().ToLower())">
-							<button type="submit" class="secondary-button">@(customer.IsActive ? "Deactivate" : "Activate")</button>
-						</form>
-					</div>
-				</article>
-			}
+					<p class="customer-contact">@customer.Phone @customer.Email</p>
+					@if (!string.IsNullOrWhiteSpace(customer.Notes))
+					{
+						<p class="customer-notes">@customer.Notes</p>
+					}
+				</div>
+				<div class="customer-card-actions">
+					<button type="button" class="secondary-button"
+							hx-get="/Customers?handler=Edit&amp;id=@customer.Id"
+							hx-target="#customerDialogContent"
+							hx-include="#customersFilter"
+							hx-swap="innerHTML">
+						Edit
+					</button>
+					<form method="post" asp-page="/Customers" asp-page-handler="SetActivation"
+							hx-post="/Customers?handler=SetActivation"
+							hx-target="#customersResults"
+							hx-swap="outerHTML">
+						<input type="hidden" name="id" value="@customer.Id">
+						<input type="hidden" name="isActive" value="@((!customer.IsActive).ToString().ToLower())">
+						<button type="submit" class="secondary-button">@(customer.IsActive ? "Deactivate" : "Activate")</button>
+					</form>
+				</div>
+			</article>
 		}
-	</div>
+	}
 </div>

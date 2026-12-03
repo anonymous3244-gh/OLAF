@@ -16,34 +16,26 @@
 			＋ New customer
 		</button>
 	</div>
-	<form id="customersFilter" class="customers-search-row" method="get">
+	<form id="customersFilter" class="customers-search-row" method="get"
+			hx-get="/api/v1/customers/directory"
+			hx-target="#customersResults"
+			hx-sync="this:replace"
+			hx-swap="innerHTML"
+			hx-indicator="#customersSpinner, #customersResults"
+			hx-trigger="load, customersRefresh from:body, input changed delay:300ms from:#customersSearch, search from:#customersSearch, change from:#includeInactive, submit">
 		<label class="customers-search-label" for="customersSearch">Search customers</label>
 		<input id="customersSearch" name="s" type="search" value="@Model.SearchText"
-				placeholder="Caption, phone, email…" autocomplete="off"
-				hx-get="/api/v1/customers/directory"
-				hx-trigger="input changed delay:300ms, search"
-				hx-include="#customersFilter"
-				hx-target="#customersResults"
-				hx-swap="outerHTML">
+				placeholder="Caption, phone, email…" autocomplete="off">
 		<label class="customers-inactive-toggle">
 			<input id="includeInactive" name="includeInactive" type="checkbox" value="true"
-					checked="@Model.IncludeInactive"
-					hx-get="/api/v1/customers/directory"
-					hx-trigger="change"
-					hx-include="#customersFilter"
-					hx-target="#customersResults"
-					hx-swap="outerHTML">
+					checked="@Model.IncludeInactive">
 			Include inactive
 		</label>
+		<span id="customersSpinner" class="htmx-indicator">Loading customers...</span>
 		<noscript><button class="secondary-button" type="submit">Search</button></noscript>
 	</form>
-	<div id="customersResults"
-			hx-get="/api/v1/customers/directory"
-			hx-trigger="load"
-			hx-include="#customersFilter"
-			hx-target="this"
-			hx-swap="outerHTML">
-		<p class="customers-empty">Loading customers…</p>
-	</div>
+
+	<div id="customersResults"></div>
+
 </section>
 

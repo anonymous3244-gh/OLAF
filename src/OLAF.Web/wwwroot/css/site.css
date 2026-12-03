@@ -307,3 +307,4 @@ a { color: inherit; text-decoration: none; }
   .customer-card-actions { justify-content: flex-end; }
   .customer-card-actions button { flex: 1; }
 }
+#customersResults.htmx-request { opacity: 0.5; transition: opacity 150ms ease-in; pointer-events: none; }
