@@ -10,14 +10,14 @@
 			<p>Manage customer details and keep operational notes.</p>
 		</div>
 		<button class="primary-button" type="button"
-				hx-get="/api/v1/customers/new?returnTo=directory"
+				hx-get="/Customers?handler=New&amp;returnTo=directory"
 				hx-target="#customerDialogContent"
 				hx-swap="innerHTML">
 			＋ New customer
 		</button>
 	</div>
 	<form id="customersFilter" class="customers-search-row" method="get"
-			hx-get="/api/v1/customers/directory"
+			hx-get="/Customers?handler=Directory"
 			hx-target="#customersResults"
 			hx-sync="this:replace"
 			hx-swap="innerHTML"
@@ -36,6 +36,4 @@
 	</form>
 
 	<div id="customersResults"></div>
-
 </section>
-

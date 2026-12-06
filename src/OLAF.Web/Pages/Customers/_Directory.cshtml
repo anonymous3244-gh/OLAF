@@ -1,15 +1,15 @@
-@model OLAF.Web.Controllers.CustomerDirectoryResponse
+@model OLAF.Web.Pages.CustomersModel
 <div class="customers-status" role="status" aria-live="polite">
-	@Model.Customers.Length customer@(Model.Customers.Length == 1 ? "" : "s")
+	@Model.Results.Length customer@(Model.Results.Length == 1 ? "" : "s")
 </div>
 <div class="customers-list">
-	@if (Model.Customers.Length == 0)
+	@if (Model.Results.Length == 0)
 	{
 		<p class="customers-empty">No customers found.</p>
 	}
 	else
 	{
-		@foreach (var customer in Model.Customers)
+		@foreach (var customer in Model.Results)
 		{
 			<article class="customer-card">
 				<div class="customer-card-main">

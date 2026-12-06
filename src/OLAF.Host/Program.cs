@@ -17,7 +17,6 @@ using OLAF.Persistence.Persistence;
 using OLAF.Web.Authorization;
 using OLAF.Web.Extensions;
 using System;
-using System.Threading.Tasks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,32 +34,14 @@ builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, Applica
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
-	options.Events.OnRedirectToLogin = context =>
-	{
-		if (context.Request.Path.StartsWithSegments("/api"))
-		{
-			context.Response.StatusCode = 401;
-			return Task.CompletedTask;
-		}
-
-		context.Response.Redirect(context.RedirectUri);
-		return Task.CompletedTask;
-	};
-
 	options.Events.OnRedirectToAccessDenied = context =>
 	{
-		if (context.Request.Path.StartsWithSegments("/api"))
-		{
-			context.Response.StatusCode = 403;
-			return Task.CompletedTask;
-		}
-
 		var redirectUri = context.HttpContext.User.HasClaim(OlafClaimTypes.MustChangePassword, "true")
 			? "/Identity/Account/ChangePassword"
 			: context.RedirectUri;
 
 		context.Response.Redirect(redirectUri);
-		return Task.CompletedTask;
+		return System.Threading.Tasks.Task.CompletedTask;
 	};
 });
 
@@ -124,7 +105,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets().AllowAnonymous();
-app.MapControllers();
 app.MapRazorPages().WithStaticAssets();
 
 app.Run();

@@ -1,11 +1,11 @@
-@model OLAF.Web.Controllers.CustomerSearchResponse
-@if (Model.Customers.Length == 0)
+@model OLAF.Domain.Customers.Customer[]
+@if (Model.Length == 0)
 {
 	<p class="customer-search-empty">No matching customer. Use ＋ to create a new one.</p>
 }
 else
 {
-	@foreach (var customer in Model.Customers)
+	@foreach (var customer in Model)
 	{
 		<button type="button" class="customer-search-option" role="option"
 				data-customer-id="@customer.Id"

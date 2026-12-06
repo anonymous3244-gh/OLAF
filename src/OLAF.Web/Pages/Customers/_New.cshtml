@@ -1,0 +1,26 @@
+@model OLAF.Web.Pages.CustomersModel
+<form id="customerForm" method="post" asp-page="/Customers" asp-page-handler="Create"
+		hx-post="/Customers?handler=Create"
+		hx-target="@(Model.ReturnTo == "directory" ? "#customerDialogContent" : "#customerSearchResults")"
+		hx-swap="innerHTML">
+	<input type="hidden" asp-for="ReturnTo">
+	<div class="reservation-dialog-header">
+		<div>
+			<p class="dialog-eyebrow">CUSTOMER MANAGEMENT</p>
+			<h2>New customer</h2>
+		</div>
+		<button class="facility-panel-close" type="button" data-close-customer-dialog aria-label="Close customer dialog">×</button>
+	</div>
+	<p id="customerFormError" class="field-validation-error" role="alert" hidden></p>
+	<div class="reservation-form-grid">
+		<label class="form-wide">Display caption<input asp-for="DisplayCaption" type="text" required autocomplete="off" placeholder="Customer caption"></label>
+		<span asp-validation-for="DisplayCaption" class="field-validation-error"></span>
+		<label class="form-wide">Phone <span class="optional-label">Optional</span><input asp-for="Phone" type="tel" autocomplete="tel" placeholder="Phone number"></label>
+		<label class="form-wide">Email <span class="optional-label">Optional</span><input asp-for="Email" type="text" autocomplete="off" placeholder="Email address"></label>
+		<label class="form-wide">Notes <span class="optional-label">Optional</span><textarea asp-for="Notes" rows="3" placeholder="Internal notes about this customer"></textarea></label>
+	</div>
+	<div class="reservation-dialog-footer">
+		<button class="subtle-button" type="button" data-close-customer-dialog>Cancel</button>
+		<button class="primary-button" type="submit">Create customer</button>
+	</div>
+</form>
