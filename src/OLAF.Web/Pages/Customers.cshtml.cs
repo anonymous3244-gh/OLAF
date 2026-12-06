@@ -83,7 +83,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 			return NewPartial();
 		}
 
-		var customer = await customers.CreateAsync(
+		await customers.CreateAsync(
 			new CreateCustomerInput(DisplayCaption, Phone, Email, Notes),
 			CurrentUser(),
 			ct);

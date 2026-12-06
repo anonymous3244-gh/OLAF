@@ -428,20 +428,6 @@
 
     if (event.detail.target !== customerSearchResults) return;
 
-    const createdCustomer = customerSearchResults.querySelector('[data-customer-picker-selection]');
-    if (createdCustomer) {
-      selectCustomer({
-        id: Number(createdCustomer.dataset.customerId),
-        displayCaption: createdCustomer.dataset.customerCaption,
-        phone: createdCustomer.dataset.customerPhone || null,
-        email: createdCustomer.dataset.customerEmail || null
-      });
-      closeCustomerDialog();
-      customerSearchResults.hidden = true;
-      customerSearch.focus();
-      return;
-    }
-
     if (selectedCustomerId && selectedCustomerRecord
         && customerSearch.value === selectedCustomerRecord.displayCaption) {
       customerSearchResults.hidden = true;
@@ -556,7 +542,10 @@
   });
   document.body.addEventListener('customerSaved', () => {
     const caption = customerDialogContent?.querySelector('[name="DisplayCaption"]')?.value;
-    if (caption && customerSearch) customerSearch.value = caption;
+    if (caption && customerSearch) {
+      customerSearch.value = caption;
+      htmx.trigger(customerSearch, 'input');
+    }
   }, true);
 
   document.addEventListener('customerSaved', closeCustomerDialog);

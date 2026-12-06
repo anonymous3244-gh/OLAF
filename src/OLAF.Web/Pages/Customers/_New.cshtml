@@ -1,9 +1,8 @@
 @model OLAF.Web.Pages.CustomersModel
 <form id="customerForm" method="post" asp-page="/Customers" asp-page-handler="Create"
 		hx-post="/Customers?handler=Create"
-		hx-target="@(Model.ReturnTo == "directory" ? "#customerDialogContent" : "#customerSearchResults")"
+		hx-target="#customerDialogContent"
 		hx-swap="innerHTML">
-	<input type="hidden" asp-for="ReturnTo">
 	<div class="reservation-dialog-header">
 		<div>
 			<p class="dialog-eyebrow">CUSTOMER MANAGEMENT</p>
