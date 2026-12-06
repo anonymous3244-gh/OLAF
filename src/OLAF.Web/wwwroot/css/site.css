@@ -63,7 +63,7 @@ a { color: inherit; text-decoration: none; }
 .date-range { min-width: 145px; margin-left: 7px; color: #3b4759; font-size: 12px; white-space: nowrap; }
 .primary-button { height: 39px; padding: 0 15px; border: 0; border-radius: 8px; background: var(--blue); color: white; font-size: 12px; font-weight: 700; box-shadow: 0 3px 8px #526fe52b; }
 .primary-button span { margin-right: 5px; font-size: 17px; vertical-align: -1px; }
-.calendar-meta { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+.calendar-meta { flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 13px; }
 .facility-filter { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 0 11px; border: 1px solid #e3e7ed; border-radius: 8px; background: white; color: #536176; font-size: 12px; font-weight: 600; }
 .filter-icon { font-size: 16px; }
 .filter-count { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: #eef1ff; color: #526fe5; font-size: 10px; }

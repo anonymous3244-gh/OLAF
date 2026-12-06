@@ -391,7 +391,7 @@
   };
   const updateTypeHint = () => {
     const hints = {
-      customer: 'Customer reservations automatically create a cleaning task.',
+      customer: 'Customer reservations automatically create a follow-up cleaning task.',
       cleaning: 'This reservation will appear as a cleaning task.',
       offline: 'This reservation blocks the unit from availability.'
     };

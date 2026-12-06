@@ -21,7 +21,10 @@
 
 		<div class="calendar-meta">
 			<button class="facility-filter" id="facilityFilterButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="facilityPanel">
-				<span class="filter-icon">☷</span><span id="facilityFilterLabel">All facilities</span><span class="filter-count" id="facilityFilterCount">4</span><span class="chevron">⌄</span>
+				<span class="filter-icon">☷</span>
+				<span id="facilityFilterLabel">All facilities</span>
+				<span class="filter-count" id="facilityFilterCount">4</span>
+				<span class="chevron">⌄</span>
 			</button>
 			<div class="calendar-legend">
 				<span><i class="legend-dot customer"></i>Customer</span>
@@ -41,7 +44,7 @@
 			<label for="facilityTagInput">Filter by tags</label>
 			<div class="tag-combobox" id="facilityTagCombobox">
 				<div class="tag-chip-list" id="facilityTagChips"></div>
-				<input id="facilityTagInput" type="text" placeholder="Start typing a tag…" autocomplete="off" aria-autocomplete="list" aria-controls="facilityTagSuggestions" aria-expanded="false">
+				<input id="facilityTagInput" type="text" placeholder="Start typing a tag..." autocomplete="off" aria-autocomplete="list" aria-controls="facilityTagSuggestions" aria-expanded="false">
 				<div class="tag-suggestions" id="facilityTagSuggestions" role="listbox" hidden></div>
 			</div>
 		</div>
@@ -65,27 +68,47 @@
 			</div>
 			<div class="day-column">
 				<div class="day-heading"><span>MON</span><strong>15</strong></div>
-				<div class="day-track"><div class="reservation customer-block" data-facility="unit01" data-time-range="08:00–11:00"><b>Alex Morgan</b><span>Unit 01 · 08:00–11:00</span></div><div class="reservation cleaning-block" data-facility="unit01" data-time-range="11:30–13:00"><b>Cleaning</b><span>Unit 01 · 11:30–13:00</span></div><div class="reservation offline-block" data-facility="unit03" data-time-range="16:00–18:30"><b>Maintenance</b><span>Unit 03 · 16:00–18:30</span></div></div>
+				<div class="day-track">
+					<div class="reservation customer-block" data-facility="unit01" data-time-range="08:00–11:00"><b>Alex Morgan</b><span>Unit 01 · 08:00–11:00</span></div>
+					<div class="reservation cleaning-block" data-facility="unit01" data-time-range="11:30–13:00"><b>Cleaning</b><span>Unit 01 · 11:30–13:00</span></div>
+					<div class="reservation offline-block" data-facility="unit03" data-time-range="16:00–18:30"><b>Maintenance</b><span>Unit 03 · 16:00–18:30</span></div>
+				</div>
 			</div>
 			<div class="day-column">
 				<div class="day-heading"><span>TUE</span><strong>16</strong></div>
-				<div class="day-track"><div class="reservation customer-block" data-facility="unit02" data-time-range="07:00–10:30"><b>Jamie Wilson</b><span>Unit 02 · 07:00–10:30</span></div><div class="reservation customer-block" data-facility="unit04" data-time-range="13:00–16:00"><b>Taylor Reed</b><span>Unit 04 · 13:00–16:00</span></div><div class="reservation cleaning-block" data-facility="unit04" data-time-range="16:30–18:00"><b>Cleaning</b><span>Unit 04 · 16:30–18:00</span></div></div>
+				<div class="day-track">
+					<div class="reservation customer-block" data-facility="unit02" data-time-range="07:00–10:30"><b>Jamie Wilson</b><span>Unit 02 · 07:00–10:30</span></div>
+					<div class="reservation customer-block" data-facility="unit04" data-time-range="13:00–16:00"><b>Taylor Reed</b><span>Unit 04 · 13:00–16:00</span></div>
+					<div class="reservation cleaning-block" data-facility="unit04" data-time-range="16:30–18:00"><b>Cleaning</b><span>Unit 04 · 16:30–18:00</span></div>
+				</div>
 			</div>
 			<div class="day-column">
 				<div class="day-heading"><span>WED</span><strong>17</strong></div>
-				<div class="day-track"><div class="reservation offline-block" data-facility="unit02" data-time-range="09:00–12:30"><b>Renovation</b><span>Unit 02 · 09:00–12:30</span></div><div class="reservation customer-block" data-facility="unit01" data-time-range="14:00–17:00"><b>Jordan Lee</b><span>Unit 01 · 14:00–17:00</span></div></div>
+				<div class="day-track">
+					<div class="reservation offline-block" data-facility="unit02" data-time-range="09:00–12:30"><b>Renovation</b><span>Unit 02 · 09:00–12:30</span></div>
+					<div class="reservation customer-block" data-facility="unit01" data-time-range="14:00–17:00"><b>Jordan Lee</b><span>Unit 01 · 14:00–17:00</span></div>
+				</div>
 			</div>
 			<div class="day-column">
 				<div class="day-heading"><span>THU</span><strong>18</strong></div>
-				<div class="day-track"><div class="reservation customer-block" data-facility="unit03" data-time-range="07:30–10:30"><b>Sam Parker</b><span>Unit 03 · 07:30–10:30</span></div><div class="reservation cleaning-block" data-facility="unit03" data-time-range="11:00–12:45"><b>Cleaning</b><span>Unit 03 · 11:00–12:45</span></div><div class="reservation customer-block" data-facility="unit02" data-time-range="15:30–19:00"><b>Casey Smith</b><span>Unit 02 · 15:30–19:00</span></div></div>
+				<div class="day-track">
+					<div class="reservation customer-block" data-facility="unit03" data-time-range="07:30–10:30"><b>Sam Parker</b><span>Unit 03 · 07:30–10:30</span></div>
+					<div class="reservation cleaning-block" data-facility="unit03" data-time-range="11:00–12:45"><b>Cleaning</b><span>Unit 03 · 11:00–12:45</span></div>
+					<div class="reservation customer-block" data-facility="unit02" data-time-range="15:30–19:00"><b>Casey Smith</b><span>Unit 02 · 15:30–19:00</span></div>
+				</div>
 			</div>
 			<div class="day-column">
 				<div class="day-heading"><span>FRI</span><strong>19</strong></div>
-				<div class="day-track"><div class="reservation customer-block" data-facility="unit04" data-time-range="10:00–13:15"><b>Alex Morgan</b><span>Unit 04 · 10:00–13:15</span></div><div class="reservation cleaning-block" data-facility="unit04" data-time-range="13:30–15:00"><b>Cleaning</b><span>Unit 04 · 13:30–15:00</span></div></div>
+				<div class="day-track">
+					<div class="reservation customer-block" data-facility="unit04" data-time-range="10:00–13:15"><b>Alex Morgan</b><span>Unit 04 · 10:00–13:15</span></div>
+					<div class="reservation cleaning-block" data-facility="unit04" data-time-range="13:30–15:00"><b>Cleaning</b><span>Unit 04 · 13:30–15:00</span></div>
+				</div>
 			</div>
 			<div class="day-column weekend-column">
 				<div class="day-heading"><span>SAT</span><strong>20</strong></div>
-				<div class="day-track"><div class="reservation customer-block" data-facility="unit01" data-time-range="08:00–11:30"><b>Jamie Wilson</b><span>Unit 01 · 08:00–11:30</span></div></div>
+				<div class="day-track">
+					<div class="reservation customer-block" data-facility="unit01" data-time-range="08:00–11:30"><b>Jamie Wilson</b><span>Unit 01 · 08:00–11:30</span></div>
+				</div>
 			</div>
 			<div class="day-column weekend-column">
 				<div class="day-heading"><span>SUN</span><strong>21</strong></div>
@@ -157,7 +180,7 @@
 				<label>Start time<input id="reservationStart" name="start" type="time" required step="900"></label>
 				<label>End date<input id="reservationEndDate" name="endDate" type="date" required></label>
 				<label>End time<input id="reservationEnd" name="end" type="time" required step="900"></label>
-				<div class="form-wide reservation-type-hint" id="reservationTypeHint">Customer reservations automatically create a cleaning task.</div>
+				<div class="form-wide reservation-type-hint" id="reservationTypeHint">Customer reservations automatically create a follow-up cleaning task.</div>
 			</div>
 			<div class="reservation-dialog-footer">
 				<button class="subtle-button" id="reservationCancel" type="button">Cancel</button>

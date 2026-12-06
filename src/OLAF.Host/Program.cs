@@ -17,6 +17,7 @@ using OLAF.Persistence.Persistence;
 using OLAF.Web.Authorization;
 using OLAF.Web.Extensions;
 using System;
+using System.Threading.Tasks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,7 +42,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 			: context.RedirectUri;
 
 		context.Response.Redirect(redirectUri);
-		return System.Threading.Tasks.Task.CompletedTask;
+
+		return Task.CompletedTask;
 	};
 });
 

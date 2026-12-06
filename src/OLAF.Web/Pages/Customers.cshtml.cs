@@ -6,7 +6,6 @@ using OLAF.Contracts.Application.Customers;
 using OLAF.Domain.Customers;
 using OLAF.Web.Authorization;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using System.Threading;
@@ -19,7 +18,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 {
 	public string? SearchText { get; private set; }
 	public bool IncludeInactive { get; private set; }
-	public Customer[] Results { get; private set; } = Array.Empty<Customer>();
+	public Customer[] Results { get; private set; } = [];
 
 	[BindProperty]
 	public int? CustomerId { get; set; }
