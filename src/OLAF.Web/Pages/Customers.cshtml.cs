@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using OLAF.Contracts.Application.Customers;
 using OLAF.Domain.Customers;
 using OLAF.Web.Authorization;
@@ -40,9 +39,6 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 	public string? Notes { get; set; }
 
 	[BindProperty]
-	public string ReturnTo { get; set; } = "reservation";
-
-	[BindProperty]
 	public string? FilterSearchText { get; set; }
 
 	[BindProperty]
@@ -68,9 +64,8 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		return Partial("~/Pages/Customers/_Search.cshtml", Results);
 	}
 
-	public IActionResult OnGetNew(string? returnTo)
+	public IActionResult OnGetNew()
 	{
-		ReturnTo = returnTo == "directory" ? "directory" : "reservation";
 		CustomerId = null;
 		DisplayCaption = string.Empty;
 		Phone = null;
@@ -82,11 +77,9 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 
 	public async Task<IActionResult> OnPostCreateAsync(CancellationToken ct = default)
 	{
-		ReturnTo = ReturnTo == "directory" ? "directory" : "reservation";
 		if (!ModelState.IsValid)
 		{
-			Response.Headers["HX-Retarget"] = "#customerDialogContent form";
-			Response.Headers["HX-Reswap"] = "outerHTML";
+			Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
 			return NewPartial();
 		}
 
@@ -95,15 +88,9 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 			CurrentUser(),
 			ct);
 
-		if (ReturnTo == "directory")
-		{
-			Response.StatusCode = StatusCodes.Status204NoContent;
-			Response.Headers["HX-Reswap"] = "none";
-			Response.Headers["HX-Trigger"] = "customerSaved, customersRefresh";
-			return new EmptyResult();
-		}
-
-		return Partial("~/Pages/Customers/_CustomerPickerOption.cshtml", customer);
+		Response.StatusCode = StatusCodes.Status204NoContent;
+		Response.Headers["HX-Trigger"] = "customerSaved";
+		return new EmptyResult();
 	}
 
 	public async Task<IActionResult> OnGetEditAsync(int id, string? s, bool includeInactive, CancellationToken ct = default)
@@ -127,8 +114,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 	{
 		if (!ModelState.IsValid)
 		{
-			Response.Headers["HX-Retarget"] = "#customerDialogContent form";
-			Response.Headers["HX-Reswap"] = "outerHTML";
+			Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
 			return EditorPartial();
 		}
 
@@ -143,7 +129,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		if (updated is null) return NotFound();
 
 		Response.StatusCode = StatusCodes.Status204NoContent;
-		Response.Headers["HX-Trigger"] = "customerSaved, customersRefresh";
+		Response.Headers["HX-Trigger"] = "customerSaved";
 		return new EmptyResult();
 	}
 
@@ -153,7 +139,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 		if (customer is null) return NotFound();
 
 		Response.StatusCode = StatusCodes.Status204NoContent;
-		Response.Headers["HX-Trigger"] = "customersRefresh";
+		Response.Headers["HX-Trigger"] = "customerActivationChanged";
 		return new EmptyResult();
 	}
 
@@ -167,10 +153,4 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 	private PartialViewResult NewPartial()
 		=> Partial("~/Pages/Customers/_New.cshtml", this);
 
-	private PartialViewResult Partial(string viewName, object model)
-		=> new()
-		{
-			ViewName = viewName,
-			ViewData = new ViewDataDictionary(ViewData) { Model = model }
-		};
 }

@@ -10,7 +10,7 @@
 			<p>Manage customer details and keep operational notes.</p>
 		</div>
 		<button class="primary-button" type="button"
-				hx-get="/Customers?handler=New&amp;returnTo=directory"
+				hx-get="/Customers?handler=New"
 				hx-target="#customerDialogContent"
 				hx-swap="innerHTML">
 			＋ New customer
@@ -22,7 +22,7 @@
 			hx-sync="this:replace"
 			hx-swap="innerHTML"
 			hx-indicator="#customersSpinner, #customersResults"
-			hx-trigger="load, customersRefresh from:body, input changed delay:300ms from:#customersSearch, search from:#customersSearch, change from:#includeInactive, submit">
+			hx-trigger="load, customerSaved from:body, customerActivationChanged from:body, input changed delay:300ms from:#customersSearch, search from:#customersSearch, change from:#includeInactive, submit">
 		<label class="customers-search-label" for="customersSearch">Search customers</label>
 		<input id="customersSearch" name="s" type="search" value="@Model.SearchText"
 				placeholder="Caption, phone, email…" autocomplete="off">

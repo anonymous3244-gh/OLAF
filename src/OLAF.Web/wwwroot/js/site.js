@@ -554,6 +554,11 @@
     if (event.target === customerDialog) event.preventDefault();
     if (event.target.closest('[data-close-customer-dialog]')) closeCustomerDialog();
   });
+  document.body.addEventListener('customerSaved', () => {
+    const caption = customerDialogContent?.querySelector('[name="DisplayCaption"]')?.value;
+    if (caption && customerSearch) customerSearch.value = caption;
+  }, true);
+
   document.addEventListener('customerSaved', closeCustomerDialog);
 
   const setReservationData = (element, data) => {
