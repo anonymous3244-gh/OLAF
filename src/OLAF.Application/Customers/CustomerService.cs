@@ -16,16 +16,10 @@ public sealed class CustomerService(ICustomerRepository repository, TimeProvider
 		=> repository.GetByIdAsync(id, ct);
 
 	public Task<Customer> CreateAsync(CreateCustomerInput input, string updatedBy, CancellationToken ct = default)
-	{
-		ArgumentNullException.ThrowIfNull(input);
-		return repository.AddAsync(new NewCustomer(input.DisplayCaption, input.Phone, input.Email, input.Notes, updatedBy, timeProvider.GetUtcNow()), ct);
-	}
+		=> repository.AddAsync(new NewCustomer(input.DisplayCaption, input.Phone, input.Email, input.Notes, updatedBy, timeProvider.GetUtcNow()), ct);
 
 	public Task<Customer?> UpdateAsync(int id, UpdateCustomerInput input, string updatedBy, CancellationToken ct = default)
-	{
-		ArgumentNullException.ThrowIfNull(input);
-		return repository.UpdateAsync(id, new UpdatedCustomer(input.DisplayCaption, input.Phone, input.Email, input.Notes, updatedBy, timeProvider.GetUtcNow()), ct);
-	}
+		=> repository.UpdateAsync(id, new UpdatedCustomer(input.DisplayCaption, input.Phone, input.Email, input.Notes, updatedBy, timeProvider.GetUtcNow()), ct);
 
 	public Task<Customer?> SetActiveAsync(int id, bool isActive, string updatedBy, CancellationToken ct = default)
 		=> repository.SetActiveAsync(id, isActive, updatedBy, timeProvider.GetUtcNow(), ct);
