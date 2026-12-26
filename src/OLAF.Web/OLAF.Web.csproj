@@ -12,6 +12,6 @@
 		<ProjectReference Include="..\OLAF.Identity\OLAF.Identity.csproj" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.14" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.16" />
 	</ItemGroup>
 </Project>
