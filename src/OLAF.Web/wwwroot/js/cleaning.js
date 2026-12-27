@@ -19,6 +19,8 @@
 	const save = document.getElementById('saveCleaningProgress');
 	const opacity = document.getElementById('overlayOpacity');
 	const opacityValue = document.getElementById('overlayOpacityValue');
+	const previous = document.getElementById('previousStep');
+	const next = document.getElementById('nextStep');
 	let current = 0, stream = null;
 	const currentStep = () => steps[current];
 	const photoInput = step => step.querySelector('[data-photo-input]');
@@ -26,20 +28,17 @@
 	const syncComment = () => { if (currentStep()) commentInput(currentStep()).value = comment.value; };
 	const updateCompletion = () => {
 		const complete = steps.filter(step => !!photoInput(step).value).length;
-		document.getElementById('checklistCounter').textContent = complete + ' of ' + steps.length + ' photos captured';
-		document.getElementById('stepPosition').textContent = (current + 1) + ' / ' + steps.length;
+		document.getElementById('checklistCounter').textContent = complete + '/' + steps.length + ' items completed';
 		submit.disabled = complete !== steps.length;
 		save.disabled = false;
 	};
 	const render = () => {
 		const step = currentStep();
 		if (!step) return;
-		document.getElementById('checklistNumber').textContent = String(current + 1).padStart(2, '0');
-		document.getElementById('checklistStepTitle').textContent = step.dataset.title;
-		document.getElementById('checklistInstructions').textContent = step.dataset.instructions;
+		document.getElementById('checklistStepTitle').textContent = '(' + (current + 1) + '/' + steps.length + ') ' + step.dataset.title;
 		comment.value = commentInput(step).value || '';
-		document.getElementById('previousStep').disabled = current === 0;
-		document.getElementById('nextStep').disabled = current === steps.length - 1;
+		previous.disabled = current === 0;
+		next.disabled = current === steps.length - 1;
 		reference.src = step.dataset.reference;
 		reference.style.opacity = Number(opacity.value) / 100;
 		const priorPhoto = step.dataset.previousPhoto;
@@ -51,11 +50,9 @@
 		if (captured) {
 			preview.src = captured; preview.hidden = false; video.hidden = true; reference.hidden = true;
 			capture.hidden = true; retake.hidden = false; placeholder.hidden = true;
-			document.getElementById('photoState').textContent = 'Photo captured';
 		} else {
 			preview.hidden = true; video.hidden = false; reference.hidden = false;
 			capture.hidden = false; retake.hidden = true;
-			document.getElementById('photoState').textContent = 'No new photo captured';
 			placeholder.hidden = !!stream;
 		}
 		updateCompletion();
@@ -82,12 +79,12 @@
 		updateCompletion();
 	};
 	document.getElementById('openChecklist')?.addEventListener('click', open);
-	document.getElementById('closeChecklist')?.addEventListener('click', () => dialog.close());
+	document.getElementById('closeChecklist').addEventListener('click', () => dialog.close());
 	dialog.addEventListener('close', stopCamera);
 	dialog.addEventListener('cancel', event => { event.preventDefault(); dialog.close(); });
 	comment.addEventListener('input', syncComment);
-	document.getElementById('previousStep').addEventListener('click', () => { syncComment(); current = Math.max(0, current - 1); render(); });
-	document.getElementById('nextStep').addEventListener('click', () => { syncComment(); current = Math.min(steps.length - 1, current + 1); render(); });
+	previous.addEventListener('click', () => { syncComment(); current = Math.max(0, current - 1); render(); });
+	next.addEventListener('click', () => { syncComment(); current = Math.min(steps.length - 1, current + 1); render(); });
 	opacity.addEventListener('input', () => { const value = Number(opacity.value); reference.style.opacity = value / 100; opacityValue.textContent = value + '%'; });
 	capture.addEventListener('click', () => {
 		if (!stream || !video.videoWidth) { message.textContent = 'Wait for the camera preview to become available before taking a photo.'; return; }
