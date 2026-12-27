@@ -308,3 +308,26 @@ a { color: inherit; text-decoration: none; }
   .customer-card-actions button { flex: 1; }
 }
 #customersResults.htmx-request { opacity: 0.5; transition: opacity 150ms ease-in; pointer-events: none; }
+
+
+/* Single-facility calendar navigation */
+.unit-navigation { display: flex; align-items: center; gap: 6px; }
+.unit-navigation select { min-width: 150px; height: 36px; padding: 0 30px 0 11px; border: 1px solid #e3e7ed; border-radius: 8px; background: white; color: #536176; font: inherit; font-size: 12px; font-weight: 600; }
+.unit-navigation .square-button { flex: 0 0 34px; height: 36px; }
+.calendar-frame #calendarContent { min-height: 100%; }
+.reservation, .mobile-reservation { cursor: pointer; }
+.reservation:hover, .mobile-reservation:hover { z-index: 8; filter: brightness(.97); outline: 1px solid #8da0ee; outline-offset: 1px; }
+.validation-summary { color: #bd5158; font-size: 11px; }
+#availabilityMessage { min-height: 16px; margin: 0 0 6px; color: #788598; font-size: 11px; }
+#saveReservationButton:disabled { cursor: not-allowed; opacity: .5; }
+@media (max-width: 700px) {
+  .calendar-toolbar { align-items: stretch; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .calendar-controls { justify-content: space-between; }
+  .calendar-meta { align-items: center; }
+  .unit-navigation { min-width: 0; }
+  .unit-navigation select { min-width: 0; max-width: min(55vw, 210px); flex: 1 1 auto; }
+  .calendar-legend { gap: 8px; font-size: 9px; }
+}
+
+.calendar-date-picker { width: 36px; height: 36px; padding: 0 4px; border: 1px solid #e3e7ed; border-radius: 8px; background: white; color: #536176; font: inherit; font-size: 11px; }
+@media (max-width: 700px) { .calendar-date-picker { width: 38px; } }

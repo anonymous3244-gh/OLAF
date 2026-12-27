@@ -6,13 +6,21 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OLAF.Application.Customers;
+using OLAF.Application.Facilities;
+using OLAF.Application.Reservations;
 using OLAF.Contracts.Application.Authorization;
 using OLAF.Contracts.Application.Customers;
+using OLAF.Contracts.Application.Facilities;
+using OLAF.Contracts.Application.Reservations;
 using OLAF.Contracts.Persistence.Customers;
+using OLAF.Contracts.Persistence.Facilities;
+using OLAF.Contracts.Persistence.Reservations;
 using OLAF.Host.Extensions;
 using OLAF.Identity.Claims;
 using OLAF.Identity.Users;
 using OLAF.Persistence.Customers;
+using OLAF.Persistence.Facilities;
+using OLAF.Persistence.Reservations;
 using OLAF.Persistence.Persistence;
 using OLAF.Web.Authorization;
 using OLAF.Web.Extensions;
@@ -86,7 +94,11 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IFacilityService, FacilityService>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddSingleton<ICustomerRepository, InMemoryCustomerRepository>();
+builder.Services.AddSingleton<IFacilityRepository, InMemoryFacilityRepository>();
+builder.Services.AddSingleton<IReservationRepository, InMemoryReservationRepository>();
 builder.Services.AddOlafWebServices();
 
 var app = builder.Build();

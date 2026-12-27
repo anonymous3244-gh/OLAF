@@ -1,0 +1,19 @@
+@model OLAF.Web.Models.Calendar.ReservationFormViewModel
+<form id="reservationForm" action="/Reservations/Save" method="post">
+	@Html.AntiForgeryToken()
+	<input type="hidden" asp-for="ReservationId" />
+	<input type="hidden" asp-for="FacilityId" />
+	@if (Model.ReservationId.HasValue) { <input type="hidden" asp-for="Type" /> }
+	<input type="hidden" asp-for="CustomerId" />
+	<div class="reservation-dialog-header"><div><p class="dialog-eyebrow">RESERVATION MANAGEMENT</p><h2>@(Model.ReservationId.HasValue ? "Edit reservation" : "New reservation")</h2></div><button class="facility-panel-close" type="button" data-close-reservation>×</button></div>
+	<div class="reservation-form-grid">
+		@if (Model.ReservationId.HasValue) { <label>Type<input value="@Model.Type" disabled /></label> }
+		else { <label>Type<select asp-for="Type"><option value="Customer">Customer</option><option value="Cleaning">Cleaning</option><option value="Offline">Offline</option></select></label> }
+		<label>Facility<input value="@Model.FacilityId" disabled /></label>
+		<div class="form-wide customer-picker-field" id="customerPickerField" hidden="@(Model.Type != "Customer")"><label for="customerSearch">Customer</label><div class="customer-picker-row"><input id="customerSearch" type="search" autocomplete="off" value="@Model.CustomerCaption" placeholder="Search by name, phone or email" @(Model.ReservationId.HasValue ? "disabled" : "") /><button class="secondary-icon-button" type="button" hx-get="/Customers/New" hx-target="#customerDialogContent" hx-swap="innerHTML" aria-label="Create customer">＋</button></div><div id="customerSearchResults" class="customer-search-results" hidden></div></div>
+		<label>Start<input asp-for="Start" type="datetime-local" /></label>
+		<label>End<input asp-for="End" type="datetime-local" /></label>
+		<div class="form-wide"><p id="availabilityMessage" aria-live="polite">Enter a valid time range to check availability.</p><div asp-validation-summary="All" class="validation-summary"></div></div>
+	</div>
+	<div class="reservation-dialog-footer">@if (Model.ReservationId.HasValue) { <button type="button" class="secondary-button" data-cancel-reservation>Cancel reservation</button> }<button type="button" class="subtle-button" data-close-reservation>Close</button><button type="submit" class="primary-button" id="saveReservationButton" disabled>Save reservation</button></div>
+</form>

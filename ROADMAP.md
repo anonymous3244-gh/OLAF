@@ -16,8 +16,8 @@ This roadmap defines implementation order and completion outcomes. Functional re
 |---|---|---|
 | 0 | Requirements and architecture | Complete |
 | 1 | Application foundation | In progress |
-| 2 | Core data management | Not started |
-| 3 | Reservation management | Not started |
+| 2 | Core data management | In progress |
+| 3 | Reservation management | In progress |
 | 4 | Cleaning workflow | Not started |
 | 5 | Operational monitoring | Not started |
 | 6 | Reporting | Not started |

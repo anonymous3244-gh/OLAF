@@ -1,0 +1,29 @@
+@model OLAF.Web.Models.Calendar.CalendarViewModel
+<div class="calendar-grid desktop-calendar">
+	<div class="time-column"><div class="day-heading time-heading">LOCAL</div><div class="time-labels">@for (var hour = 0; hour <= 24; hour++) { <span>@hour.ToString("00"):00</span> }</div></div>
+	@for (var day = 0; day < 7; day++)
+	{
+		var date = Model.WeekStart.AddDays(day);
+		<div class="day-column"><div class="day-heading"><span>@date.ToString("ddd").ToUpperInvariant()</span><strong>@date.Day</strong></div>
+			<div class="day-track" data-date="@date.ToString("yyyy-MM-dd")">
+				@foreach (var item in Model.Reservations.Where(x => x.StartsAt.ToLocalTime().Date == date.Date))
+				{
+					var type = item.Type.ToString().ToLowerInvariant();
+					<div class="reservation @($"{type}-block")" data-reservation-id="@item.Id" data-start="@item.StartsAt.ToLocalTime().ToString("HH:mm")" data-end="@item.EndsAt.ToLocalTime().ToString("HH:mm")"><b>@(item.CustomerCaption ?? item.Type.ToString())</b><span>@item.StartsAt.ToLocalTime().ToString("HH:mm")–@item.EndsAt.ToLocalTime().ToString("HH:mm")</span></div>
+				}
+			</div>
+		</div>
+	}
+</div>
+<div class="mobile-calendar">
+	<div class="mobile-day-heading"><div><span>@Model.SelectedDate.ToString("dddd").ToUpperInvariant()</span><strong>@Model.SelectedDate.ToString("d MMMM yyyy").ToUpperInvariant()</strong></div><span class="day-status">@Model.Reservations.Count(x => x.StartsAt.ToLocalTime().Date == Model.SelectedDate.Date) reservations</span></div>
+	<div class="mobile-day-body"><div class="mobile-time-rail">@for (var hour = 0; hour <= 24; hour += 2) { <span>@hour.ToString("00"):00</span> }</div>
+		<div class="mobile-day-track" data-date="@Model.SelectedDate.ToString("yyyy-MM-dd")">
+			@foreach (var item in Model.Reservations.Where(x => x.StartsAt.ToLocalTime().Date == Model.SelectedDate.Date))
+			{
+				var type = item.Type.ToString().ToLowerInvariant();
+				<div class="mobile-reservation @($"{type}-block")" data-reservation-id="@item.Id" data-start="@item.StartsAt.ToLocalTime().ToString("HH:mm")" data-end="@item.EndsAt.ToLocalTime().ToString("HH:mm")"><b>@(item.CustomerCaption ?? item.Type.ToString())</b><span>@item.StartsAt.ToLocalTime().ToString("HH:mm")–@item.EndsAt.ToLocalTime().ToString("HH:mm")</span></div>
+			}
+		</div>
+	</div>
+</div>

@@ -1,6 +1,6 @@
 # OLAF — Project Requirements
 
-Last updated: 2026-11-22
+Last updated: 2026-12-27
 
 This document is the authoritative source for OLAF's functional requirements and business rules.
 
@@ -355,15 +355,15 @@ The reservation overview is the main workspace for Administrators and Rental Man
 
 On desktop and tablet, show a weekly calendar with days horizontally and time vertically. On mobile, show one day at a time with vertical scrolling, previous/next-day controls, Today and a date picker; horizontal swipes change the day. Desktop navigation provides previous week, Today, next week and a date picker. A fresh calendar opening starts on the current date, not the last viewed date.
 
-The calendar is a combined timeline for all selected facilities, not a set of fixed facility lanes. Reservations for different facilities that overlap in time appear side by side; a single reservation can use the full available width. Keep placement stable according to selected-facility order where practical. Reservation type determines the block background; a narrow stripe at the left identifies the facility.
+The calendar displays reservations for exactly one selected facility at a time. A facility dropdown allows direct selection, with previous/next arrows immediately beside it for quick navigation. The arrows cycle through eligible facilities and wrap at both ends. Reservation type determines the block background.
+
+Switching facilities through either the dropdown or arrows changes only the displayed reservations. It preserves the selected date and calendar period and must preserve the exact current scroll position; it must not jump to the top, current time or a reservation. Update the reservation content without replacing or resetting the scrollable calendar container.
 
 Default displayed hours are 06:00–23:00. This is a global display range, not a booking restriction; times outside it remain bookable and reachable by scrolling. Administrators and Rental Managers can change the range. There are no separate availability indicators or reservation-type filters.
 
 Cancelled reservations are hidden by default. A Show cancelled toggle reveals them in a muted style and resets to off whenever the calendar is freshly opened. There is no drag-and-drop editing.
 
-The facility selector is one scrollable checkbox list with a tag filter, Select all and Deselect all. Facilities may have multiple tags. The global Selected calendar units color palette defines both the number of simultaneously selectable facilities and their colors. Selected facilities receive colors dynamically in selector order, not checkbox-click order. The first selected facility receives the first palette color, and so on; colors are not permanently assigned to facilities and are not cycled. When the limit is reached, remaining unchecked facilities are disabled.
-
-Selected facilities are remembered per user and browser/device in local storage, not in the database. The preference is not audited and is not synchronized between devices. On mobile, the filter control displays the selected count rather than facility names; its panel is a full-screen overlay. On desktop, the selector is a side panel. Closing it preserves calendar date and other view state.
+Facilities may have multiple tags and the facility selector may filter by tags. The selected facility is remembered per user and browser/device in local storage, not in the database. The preference is not audited and is not synchronized between devices.
 
 Cleaning Staff may select from all active facilities, but their calendar displays only Cleaning reservations assigned to them or unassigned. Managers see all reservations.
 
