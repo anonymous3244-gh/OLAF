@@ -55,6 +55,7 @@ This roadmap defines implementation order and completion outcomes. Functional re
 
 - Implement facility management and configuration (FAC).
 - Implement mandatory facility cleaning duration (FAC, CLN).
+- Implement per-facility cleaning checklist configuration (FAC, CLN).
 - Implement customer management, search and reservation history (CUS).
 - Implement reservation template management and facility-specific association (TMP).
 
@@ -75,7 +76,7 @@ This roadmap defines implementation order and completion outcomes. Functional re
 ### Phase 4 — Cleaning workflow
 
 - Implement Cleaning reservation assignment and staff-specific views (CLN, USR).
-- Implement cleaning checklist configuration and execution (CLN).
+- Implement execution of each facility's configured cleaning checklist, including immutable workflow snapshots (CLN).
 - Implement reference and completion photographs (CLN).
 - Implement cleaning submission, manager approval and correction requests (CLN).
 - Implement staff correction and resubmission (CLN).
@@ -127,9 +128,9 @@ This roadmap defines implementation order and completion outcomes. Functional re
 
 ## 5. Current checkpoint
 
-Continue Phase 1 — Application foundation with M6: complete the responsive MVC layout and integrate HTMX. A temporary in-memory Cleaning Staff checklist UX prototype has also been added for usability testing; it is not the completed Phase 4 implementation. The Customer (CUS) vertical slice is implemented through the domain, application service, in-memory repository, secured MVC management UI and reservation customer picker. Customer reservation history remains dependent on the Reservation (RES) model and is completed with that vertical slice.
+Continue Phase 1 — Application foundation with M6: complete the responsive MVC layout and integrate HTMX. An in-memory Cleaning Staff workflow prototype and per-unit checklist configuration UI are implemented for usability testing; they are not the completed Phase 4 implementation. The Customer (CUS) vertical slice is implemented through the domain, application service, in-memory repository, secured MVC management UI and reservation customer picker. Customer reservation history remains dependent on the Reservation (RES) model and is completed with that vertical slice.
 
-The MVC and HTMX conventions, customer identification rules and initial in-memory persistence approach are recorded in `DECISIONS.md` and `ARCHITECTURE.md`.
+The MVC and HTMX conventions, customer identification rules, facility-specific checklist behavior and initial in-memory persistence approach are recorded in `DECISIONS.md` and `ARCHITECTURE.md`.
 
 M6 requirements and interaction decisions have been consolidated in `PROJECT.md` and `DECISIONS.md`. Planning coverage includes:
 - Responsive shared calendar, navigation, selection and refresh behavior.
@@ -138,4 +139,4 @@ M6 requirements and interaction decisions have been consolidated in `PROJECT.md`
 - In-app notifications and Web Push behavior.
 - Shared calendar settings, user preferences and account management.
 
-M6 implementation is not yet complete. The Cleaning prototype uses sample reference illustrations and in-memory progress/photos; global checklist management, durable file-based photo storage, production review coordination, notifications and audit history remain outstanding. Continue with implementation in small milestones, validating each part against the requirements. Do not reopen accepted decisions unless implementation reveals a concrete conflict or limitation.
+M6 implementation is not yet complete. The Cleaning workflow state and unit configuration remain in-memory and are lost on application restart. Reference photographs are stored as uniquely named files under the host web root so workflow snapshots keep stable file references. Durable persistence for business data, production photo-storage lifecycle/backup, review coordination, notifications and audit history remain outstanding. Continue with implementation in small milestones, validating each part against the requirements. Do not reopen accepted decisions unless implementation reveals a concrete conflict or limitation.

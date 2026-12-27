@@ -50,7 +50,7 @@ public sealed class ReservationService(IReservationRepository reservations, IFac
 		if (current is null || current.IsCancelled) return null;
 		if (current.Type == ReservationType.Customer && current.StartsAt <= timeProvider.GetUtcNow())
 			throw new InvalidOperationException("A started Customer reservation cannot be changed because its associated cleaning period must remain unchanged.");
-		var facility = await facilities.GetByIdAsync(current.FacilityId, ct);
+		var facility = await facilities.GetByIdIncludingInactiveAsync(current.FacilityId, ct);
 		return await reservations.UpdateAsync(id, new UpdatedReservation(startsAt, endsAt, updatedBy, timeProvider.GetUtcNow()),
 			current.Type == ReservationType.Customer ? facility?.CleaningDuration : null, ct);
 	}

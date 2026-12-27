@@ -37,7 +37,7 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 		if (workflow.AssignedStaffId is not null && workflow.AssignedStaffId != CurrentUser()) return NotFound();
 		if (workflow.Status == CleaningStatus.Approved || workflow.Status == CleaningStatus.ReadyForReview) return NotFound();
 		var reservation = await reservations.GetByIdAsync(id, ct);
-		var facility = reservation is null ? null : await facilities.GetByIdAsync(reservation.FacilityId, ct);
+		var facility = reservation is null ? null : await facilities.GetByIdIncludingInactiveAsync(reservation.FacilityId, ct);
 		if (reservation is null || facility is null || reservation.IsCancelled) return NotFound();
 		var latestReview = workflow.Reviews.LastOrDefault();
 		var steps = workflow.Steps
@@ -103,7 +103,7 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 		var workflow = await cleaning.GetByReservationIdAsync(id, ct);
 		if (workflow is null || workflow.Status != CleaningStatus.ReadyForReview) return NotFound();
 		var reservation = await reservations.GetByIdAsync(id, ct);
-		var facility = reservation is null ? null : await facilities.GetByIdAsync(reservation.FacilityId, ct);
+		var facility = reservation is null ? null : await facilities.GetByIdIncludingInactiveAsync(reservation.FacilityId, ct);
 		if (reservation is null || facility is null) return NotFound();
 		return View(new CleaningReviewDetailsViewModel { Workflow = workflow, Reservation = reservation, Facility = facility });
 	}
@@ -126,7 +126,7 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 		foreach (var workflow in workflows)
 		{
 			var reservation = await reservations.GetByIdAsync(workflow.ReservationId, ct);
-			var facility = reservation is null ? null : await facilities.GetByIdAsync(reservation.FacilityId, ct);
+			var facility = reservation is null ? null : await facilities.GetByIdIncludingInactiveAsync(reservation.FacilityId, ct);
 			if (reservation is not null && facility is not null && !reservation.IsCancelled)
 				cards.Add(new CleaningTaskCardViewModel { Workflow = workflow, Reservation = reservation, Facility = facility });
 		}

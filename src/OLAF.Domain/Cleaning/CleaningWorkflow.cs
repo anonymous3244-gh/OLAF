@@ -5,16 +5,17 @@ using System.Linq;
 namespace OLAF.Domain.Cleaning;
 
 public enum CleaningStatus { Pending, ReadyForReview, InReview, CorrectionRequested, Approved }
-public sealed record CleaningChecklistTemplateItem(string Id, string Title, string Instructions, string ReferenceImagePath, int SortOrder);
+public sealed record CleaningChecklistTemplateItem(string Id, string Title, string ReferencePhoto, int SortOrder);
 
 public sealed class CleaningWorkflowStep
 {
 	private readonly List<string> _previousPhotos = new();
-	public CleaningWorkflowStep(CleaningChecklistTemplateItem template) { Id = template.Id; Title = template.Title; Instructions = template.Instructions; ReferenceImagePath = template.ReferenceImagePath; SortOrder = template.SortOrder; }
+	public CleaningWorkflowStep(CleaningChecklistTemplateItem template) { Id = template.Id; Title = template.Title; ReferencePhoto = template.ReferencePhoto; SortOrder = template.SortOrder; }
 	public string Id { get; }
 	public string Title { get; }
-	public string Instructions { get; }
-	public string ReferenceImagePath { get; }
+	public string ReferencePhoto { get; }
+	public string Instructions => string.Empty;
+	public string ReferenceImagePath => ReferencePhoto;
 	public int SortOrder { get; }
 	public string? PhotoDataUrl { get; private set; }
 	public string? StaffComment { get; private set; }
@@ -50,7 +51,7 @@ public sealed class CleaningWorkflow
 		if (reservationId <= 0) throw new ArgumentOutOfRangeException(nameof(reservationId));
 		ReservationId = reservationId; FacilityId = facilityId; StartsAt = startsAt; EndsAt = endsAt;
 		_steps = checklist.OrderBy(x => x.SortOrder).Select(x => new CleaningWorkflowStep(x)).ToList();
-		if (_steps.Count == 0) throw new ArgumentException("A cleaning checklist cannot be empty.", nameof(checklist));
+		if (_steps.Count == 0) throw new ArgumentException("A unit cleaning checklist cannot be empty.", nameof(checklist));
 	}
 	public int ReservationId { get; }
 	public string FacilityId { get; }

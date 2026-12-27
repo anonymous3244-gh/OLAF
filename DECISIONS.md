@@ -361,7 +361,7 @@ Implement initial business functionality through repository contracts and in-mem
 
 ## 3. Superseded decisions
 
-No decisions have been superseded.
+- DEC-060 — Global Cleaning checklist snapshots (superseded by DEC-061).
 
 ## 4. Future considerations
 
@@ -505,9 +505,20 @@ This replaces the multi-unit combined timeline and side-by-side overlap presenta
 
 ### DEC-060 — Global Cleaning checklist snapshots
 - **Date:** 2026-12-27
-- **Status:** Accepted
+- **Status:** Superseded by DEC-061
 - **Related feature:** CLN
 
 Managers maintain one globally configured, ordered Cleaning checklist. Each item has a title, instructions and a reference photograph, and every item requires a completion photo. A Cleaning workflow snapshots the checklist definition, order and reference-photo versions when the workflow starts. Later edits to the global checklist affect new workflows only; existing workflows retain their original snapshot.
 
 Staff align the live device-camera preview with the item's reference photograph, displayed as an adjustable semi-transparent overlay. The overlay is not part of the captured photograph. Photos are captured using the device camera only; selecting existing files is not supported. Staff may save incomplete progress and resume later. Initial submission requires a photo for every item; correction resubmission requires a new photo only for the steps identified by the latest correction review. Earlier submitted photos and review snapshots remain immutable.
+
+### DEC-061 — Facility-specific Cleaning checklists and Settings workspace
+- **Date:** 2026-12-27
+- **Status:** Accepted
+- **Related features:** FAC, CLN, USR
+
+Each facility has its own independent, ordered Cleaning checklist. Administrators and Rental Managers manage it from that facility's details page under Settings. A checklist step contains only a required title and a required reference photograph; instructions and descriptions are not part of the step. Every step requires a completion photograph. Managers can add, edit, remove and reorder steps. Checklists are not copied between facilities.
+
+A Cleaning workflow snapshots its facility's checklist, including order, titles and reference-photo content. A checklist change applies only to new workflows. Before a facility checklist is changed, workflows must be initialized for all existing Cleaning reservations belonging to that facility using the current checklist. Existing workflow and review snapshots remain unchanged.
+
+Settings is a dedicated workspace with category navigation beside the selected category on desktop. On mobile, it presents a category list and opens each category as a separate page with a back link. Categories have their own URLs. Personal account details, password changes and individual preferences remain separate under Profile. Implement only categories with available functionality; do not add empty placeholders.

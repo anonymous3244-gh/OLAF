@@ -1,0 +1,73 @@
+@model OLAF.Web.Models.Settings.UnitEditViewModel
+@{
+	ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Id) ? "Add unit" : "Edit unit";
+}
+<section class="settings-workspace">
+	<aside class="settings-navigation">
+		<p class="settings-eyebrow">WORKSPACE SETTINGS</p>
+		<a class="settings-nav-link" asp-action="Index">Overview</a>
+		<a class="settings-nav-link active" asp-action="Units">Units <span>›</span></a>
+	</aside>
+	<div class="settings-content settings-editor">
+		<a class="settings-back" asp-action="Units">← Back to units</a>
+		<div class="settings-heading"><div><p class="settings-eyebrow">UNIT CONFIGURATION</p><h2>@ViewData["Title"]</h2><p>Unit details and the checklist used by future cleaning tasks.</p></div></div>
+		<form asp-action="Save" method="post" id="unitForm">
+			@Html.AntiForgeryToken()
+			<input type="hidden" asp-for="Id" />
+			<section class="settings-panel">
+				<h3>Unit details</h3>
+				<div class="settings-form-grid">
+					<label class="settings-field">Unit name<input asp-for="Name" required /><span asp-validation-for="Name"></span></label>
+					<label class="settings-field">Cleaning duration (hours)<input asp-for="CleaningDurationHours" type="number" min="0.25" max="24" step="0.25" required /><span asp-validation-for="CleaningDurationHours"></span></label>
+					<label class="settings-field settings-field-wide">Tags <small>Separate tags with commas.</small><input asp-for="TagsText" placeholder="Waterfront, Family" /></label>
+				</div>
+			</section>
+			<section class="settings-panel">
+				<div class="settings-panel-heading"><div><h3>Cleaning checklist</h3><p>Every step needs a title and a reference photo. Use the arrows or drag steps to change their order.</p></div><button class="secondary-button" type="button" id="addChecklistStep">Add step</button></div>
+				<div id="checklistEditor" class="checklist-editor">
+					@for (var i = 0; i < Model.Checklist.Count; i++)
+					{
+						<div class="checklist-editor-item" draggable="true">
+							<span class="checklist-drag" aria-label="Reorder">⠿</span>
+							<div class="checklist-editor-fields">
+								<input type="hidden" name="Checklist[@i].Id" value="@Model.Checklist[i].Id" />
+								<input type="hidden" name="Checklist[@i].ReferencePhoto" value="@Model.Checklist[i].ReferencePhoto" data-reference-value />
+								<label class="settings-field">Step title<input name="Checklist[@i].Title" value="@Model.Checklist[i].Title" required /></label>
+								<div class="checklist-photo-control">
+									<img src="@Model.Checklist[i].ReferencePhoto" alt="Reference photo" data-reference-preview />
+									<label class="secondary-button">Change photo<input type="file" accept="image/jpeg,image/png,image/webp" data-reference-upload hidden /></label>
+									<span class="checklist-photo-status"></span>
+								</div>
+							</div>
+							<button class="checklist-remove" type="button" aria-label="Remove step">×</button>
+						</div>
+					}
+				</div>
+				<div asp-validation-summary="ModelOnly" class="settings-validation"></div>
+			</section>
+			@if (Model.Id is not null)
+			{
+				<section class="settings-panel settings-activation-panel">
+					<div><h3>Unit status</h3><p>Inactive units remain in historical records but cannot be used for new reservations.</p></div>
+					<label><input asp-for="IsActive" /> Active</label>
+				</section>
+			}
+			<div class="settings-form-actions"><a class="secondary-button" asp-action="Units">Cancel</a><button class="primary-button" type="submit">Save unit</button></div>
+		</form>
+	</div>
+</section>
+<template id="checklistItemTemplate">
+	<div class="checklist-editor-item" draggable="true">
+		<span class="checklist-drag" aria-label="Reorder">⠿</span>
+		<div class="checklist-editor-fields">
+			<input type="hidden" data-field="Id" value="" />
+			<input type="hidden" data-field="ReferencePhoto" value="" data-reference-value />
+			<label class="settings-field">Step title<input data-field="Title" required /></label>
+			<div class="checklist-photo-control"><img alt="Reference photo" data-reference-preview hidden /><label class="secondary-button">Add photo<input type="file" accept="image/jpeg,image/png,image/webp" data-reference-upload hidden /></label><span class="checklist-photo-status"></span></div>
+		</div>
+		<button class="checklist-remove" type="button" aria-label="Remove step">×</button>
+	</div>
+</template>
+@section Scripts {
+<script src="~/_content/OLAF.Web/js/settings-units.js" asp-append-version="true"></script>
+}

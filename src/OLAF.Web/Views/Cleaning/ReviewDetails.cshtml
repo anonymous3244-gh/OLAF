@@ -10,9 +10,9 @@
 		<div class="review-step-list">
 			@foreach (var step in Model.Workflow.Steps)
 			{
-				var referenceImageUrl = Url.Content("~/_content/OLAF.Web/" + step.ReferenceImagePath);
+				var referenceImageUrl = step.ReferencePhoto.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase) ? step.ReferencePhoto : Url.Content(step.ReferencePhoto.StartsWith("/") ? "~" + step.ReferencePhoto : "~/_content/OLAF.Web/" + step.ReferencePhoto);
 				<article class="review-step-card">
-					<div class="review-step-heading"><span>@step.SortOrder.ToString("00")</span><div><h3>@step.Title</h3><p>@step.Instructions</p></div></div>
+					<div class="review-step-heading"><span>@step.SortOrder.ToString("00")</span><div><h3>@step.Title</h3></div></div>
 					<div class="review-photo-grid">
 						<figure><figcaption>Reference</figcaption><img src="@referenceImageUrl" alt="Reference for @step.Title" /></figure>
 						<figure><figcaption>Staff photo</figcaption>

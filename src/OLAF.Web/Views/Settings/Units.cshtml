@@ -1,0 +1,27 @@
+@model OLAF.Web.Models.Settings.UnitsViewModel
+@{
+	ViewData["Title"] = "Units";
+}
+<section class="settings-workspace">
+	<aside class="settings-navigation">
+		<p class="settings-eyebrow">WORKSPACE SETTINGS</p>
+		<a class="settings-nav-link" asp-action="Index">Overview</a>
+		<a class="settings-nav-link active" asp-action="Units">Units <span>›</span></a>
+	</aside>
+	<div class="settings-content">
+		<div class="settings-heading"><div><a class="settings-back" asp-action="Index">← Settings</a><p class="settings-eyebrow">WORKSPACE SETTINGS</p><h2>Units</h2><p>Manage unit details, tags and cleaning checklists.</p></div><a class="primary-button settings-add-button" asp-action="Edit">Add unit</a></div>
+		<form method="get" class="settings-list-filter"><label><input type="checkbox" name="includeInactive" value="true" checked="@Model.IncludeInactive" onchange="this.form.submit()" /> Show inactive units</label></form>
+		<div class="settings-unit-list">
+			@foreach (var unit in Model.Units)
+			{
+				<a class="settings-unit-row" asp-action="Edit" asp-route-id="@unit.Id">
+					<span class="settings-unit-symbol">▦</span><span class="settings-unit-copy"><strong>@unit.Name</strong><small>@(unit.Tags.Length == 0 ? "No tags" : string.Join(" · ", unit.Tags))</small></span>
+					<span class="settings-unit-meta">@unit.Checklist.Length checklist steps</span>
+					@if (!unit.IsActive) { <span class="settings-inactive">Inactive</span> }
+					<b>›</b>
+				</a>
+			}
+			@if (Model.Units.Length == 0) { <p class="settings-empty">No units to display.</p> }
+		</div>
+	</div>
+</section>

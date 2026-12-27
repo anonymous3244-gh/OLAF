@@ -37,7 +37,7 @@
 			}
 		</div>
 	}
-	<p class="cleaning-prototype-note">The reference images are illustrative guides. Camera access requires HTTPS (or localhost) and permission from your browser.</p>
+	<p class="cleaning-prototype-note">Camera access requires HTTPS (or localhost) and permission from your browser.</p>
 </section>
 
 @if (assigned)
@@ -63,8 +63,8 @@
 				{
 					var item = Model.Steps[i];
 					var step = item.Step;
-					var referenceImageUrl = Url.Content("~/_content/OLAF.Web/" + step.ReferenceImagePath);
-					<div data-checklist-step data-index="@i" data-step-id="@step.Id" data-title="@step.Title" data-instructions="@step.Instructions" data-reference="@referenceImageUrl" data-correction="@step.IsCorrectionStep.ToString().ToLowerInvariant()" data-previous-photo="@item.PreviousPhotoDataUrl" data-review-comment="@step.ReviewComment">
+					var referenceImageUrl = step.ReferencePhoto.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase) ? step.ReferencePhoto : Url.Content(step.ReferencePhoto.StartsWith("/") ? "~" + step.ReferencePhoto : "~/_content/OLAF.Web/" + step.ReferencePhoto);
+					<div data-checklist-step data-index="@i" data-step-id="@step.Id" data-title="@step.Title" data-reference="@referenceImageUrl" data-correction="@step.IsCorrectionStep.ToString().ToLowerInvariant()" data-previous-photo="@item.PreviousPhotoDataUrl" data-review-comment="@step.ReviewComment">
 						<input type="hidden" name="Steps[@i].StepId" value="@step.Id" />
 						<input type="hidden" name="Steps[@i].PhotoDataUrl" data-photo-input value="@(step.RequiresCorrection ? string.Empty : step.PhotoDataUrl)" />
 						<input type="hidden" name="Steps[@i].Comment" data-comment-input value="@step.StaffComment" />
@@ -82,11 +82,7 @@
 					<div class="camera-stage-label">LIVE CAMERA · REFERENCE OVERLAY</div>
 				</div>
 				<div class="camera-controls">
-					<div class="opacity-control">
-						<label for="overlayOpacity">Opacity:</label>
-						<input id="overlayOpacity" type="range" min="10" max="85" value="45" />
-						<output id="overlayOpacityValue" for="overlayOpacity">45%</output>
-					</div>
+					<div class="opacity-control"><label for="overlayOpacity">Opacity:</label><input id="overlayOpacity" type="range" min="10" max="85" value="45" /><output id="overlayOpacityValue" for="overlayOpacity">45%</output></div>
 					<div class="camera-action-row"><button class="secondary-button" type="button" id="capturePhoto">Take photo</button><button class="secondary-button" type="button" id="retakePhoto" hidden>Retake photo</button></div>
 				</div>
 				<label class="checklist-comment-label" for="stepComment">Comment <span>(optional)</span></label>

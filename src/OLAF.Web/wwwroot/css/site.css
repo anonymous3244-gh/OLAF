@@ -457,3 +457,97 @@ a { color: inherit; text-decoration: none; }
 .review-overlay-toggle { margin-top: 6px; padding: 5px 8px; border: 1px solid #e1e6ed; border-radius: 6px; background: white; color: #59677b; font-size: 9px; font-weight: 700; }
 .review-overlay-toggle:hover { background: #f6f7fb; }
 .cleaning-preview-note { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #e3e8f4; border-radius: 7px; background: #f5f7fc; color: #66748a; font-size: 10px; line-height: 1.5; }
+
+.checklist-editor-item { grid-template-columns: 22px 38px minmax(0, 1fr) 30px; }
+.checklist-order { display: grid; gap: 3px; padding-top: 1px; }
+.checklist-order button { width: 27px; height: 24px; border: 1px solid #e5e9ef; border-radius: 5px; background: white; color: #68768b; font-size: 12px; }
+.checklist-order button:hover { background: #eef1ff; color: #5268c8; }
+@media (max-width: 560px) {
+	.checklist-editor-item { grid-template-columns: 18px 34px minmax(0, 1fr) 25px; }
+	.checklist-order button { width: 25px; }
+}
+
+
+/* Settings workspace and unit checklist editor */
+.settings-workspace { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: 34px; width: 100%; max-width: 1320px; min-height: 0; margin: 0 auto; overflow: auto; }
+.settings-navigation { display: flex; flex-direction: column; gap: 5px; align-self: start; padding: 13px 0; }
+.settings-eyebrow { margin: 0 0 9px; color: #929cac; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.settings-nav-link { display: flex; align-items: center; justify-content: space-between; min-height: 39px; padding: 0 11px; border-radius: 7px; color: #657287; font-size: 12px; font-weight: 600; }
+.settings-nav-link:hover, .settings-nav-link.active { background: #edf1ff; color: #4e64c7; }
+.settings-content { min-width: 0; max-width: 900px; padding: 8px 0 30px; }
+.settings-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 23px; }
+.settings-heading h2 { margin: 0 0 6px; color: #293548; font: 700 24px Manrope, sans-serif; }
+.settings-heading p:not(.settings-eyebrow) { margin: 0; color: #8792a2; font-size: 12px; }
+.settings-category-card, .settings-unit-row { display: flex; align-items: center; gap: 13px; min-height: 76px; padding: 13px 15px; border: 1px solid #e6eaf0; border-radius: 9px; background: white; }
+.settings-category-card:hover, .settings-unit-row:hover { border-color: #cbd4e7; background: #fcfdff; }
+.settings-category-icon, .settings-unit-symbol { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 9px; background: #eef1ff; color: #5268c8; font-size: 19px; }
+.settings-category-card > span:nth-child(2), .settings-unit-copy { display: grid; flex: 1; gap: 5px; min-width: 0; }
+.settings-category-card strong, .settings-unit-copy strong { color: #354258; font-size: 13px; }
+.settings-category-card small, .settings-unit-copy small { color: #8792a2; font-size: 11px; }
+.settings-category-card > b, .settings-unit-row > b { color: #98a3b3; font-size: 19px; }
+.settings-back { display: inline-block; margin: 0 0 15px; color: #68768b; font-size: 11px; font-weight: 700; }
+.settings-back:hover { color: #526fe5; }
+.settings-add-button { display: inline-flex; align-items: center; text-decoration: none; }
+.settings-list-filter { display: flex; justify-content: flex-end; margin: -8px 0 12px; color: #748095; font-size: 11px; }
+.settings-list-filter label { display: flex; align-items: center; gap: 7px; }
+.settings-list-filter input, .settings-activation-panel input { accent-color: #526fe5; }
+.settings-unit-list { display: grid; gap: 8px; }
+.settings-unit-row { min-height: 68px; }
+.settings-unit-meta { color: #8b96a6; font-size: 10px; white-space: nowrap; }
+.settings-inactive { padding: 4px 7px; border-radius: 5px; background: #f2f3f5; color: #7d8795; font-size: 9px; font-weight: 700; }
+.settings-empty { padding: 25px; border: 1px dashed #dce2ea; border-radius: 9px; color: #8994a4; text-align: center; }
+.settings-editor { max-width: 940px; }
+.settings-panel { margin-bottom: 15px; padding: 19px; border: 1px solid #e6eaf0; border-radius: 10px; background: white; }
+.settings-panel h3 { margin: 0 0 6px; color: #354258; font: 700 14px Manrope, sans-serif; }
+.settings-panel-heading p, .settings-activation-panel p { margin: 0; color: #8792a2; font-size: 11px; line-height: 1.5; }
+.settings-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 17px; }
+.settings-field { display: grid; gap: 7px; min-width: 0; color: #637087; font-size: 11px; font-weight: 700; }
+.settings-field small { color: #929cac; font-size: 10px; font-weight: 400; }
+.settings-field input { width: 100%; min-height: 39px; padding: 0 10px; border: 1px solid #e0e5ec; border-radius: 7px; outline: 0; color: #354258; font: inherit; font-size: 12px; font-weight: 400; }
+.settings-field input:focus { border-color: #9aa9f2; box-shadow: 0 0 0 3px #526fe514; }
+.settings-field-wide { grid-column: 1 / -1; }
+.settings-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 15px; }
+.settings-panel-heading h3 { margin-bottom: 4px; }
+.settings-panel-heading .secondary-button { flex: 0 0 auto; min-height: 35px; padding: 0 11px; }
+.checklist-editor { display: grid; gap: 9px; }
+.checklist-editor-item { display: grid; grid-template-columns: 22px 38px minmax(0, 1fr) 30px; align-items: start; gap: 10px; padding: 12px; border: 1px solid #e8ecf1; border-radius: 8px; background: #fcfdff; }
+.checklist-drag { display: grid; place-items: center; min-height: 34px; color: #9ba5b4; font-size: 20px; cursor: grab; }
+.checklist-order { display: grid; gap: 3px; padding-top: 1px; }
+.checklist-order button { width: 27px; height: 24px; border: 1px solid #e5e9ef; border-radius: 5px; background: white; color: #68768b; font-size: 12px; }
+.checklist-order button:hover { background: #eef1ff; color: #5268c8; }
+.checklist-editor-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, .7fr); align-items: end; gap: 12px; min-width: 0; }
+.checklist-photo-control { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.checklist-photo-control img { width: 58px; height: 48px; border-radius: 6px; background: #eef1f5; object-fit: cover; }
+.checklist-photo-control img[hidden] { display: none; }
+.checklist-photo-control label { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 9px; cursor: pointer; white-space: nowrap; }
+.checklist-photo-status { overflow: hidden; color: #8a95a5; font-size: 9px; text-overflow: ellipsis; }
+.checklist-remove { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: #a0a9b6; font-size: 20px; }
+.checklist-remove:hover { background: #fff0f0; color: #c65e65; }
+.settings-activation-panel { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.settings-activation-panel label { display: flex; align-items: center; gap: 7px; color: #58667b; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.settings-form-actions { display: flex; justify-content: flex-end; gap: 9px; padding-bottom: 20px; }
+.settings-form-actions .secondary-button { display: inline-flex; align-items: center; justify-content: center; min-height: 39px; padding: 0 14px; }
+.settings-validation, .field-validation-error { color: #bd555d; font-size: 11px; }
+@media (max-width: 800px) {
+	.settings-workspace { display: block; overflow: auto; }
+	.settings-navigation { display: none; }
+	.settings-content { max-width: none; padding: 4px 0 22px; }
+	.settings-heading { align-items: flex-start; }
+	.settings-heading h2 { font-size: 21px; }
+	.settings-unit-meta { display: none; }
+	.settings-editor { padding-top: 0; }
+}
+@media (max-width: 560px) {
+	.settings-heading { gap: 10px; }
+	.settings-add-button { min-height: 35px; padding: 0 10px; white-space: nowrap; }
+	.settings-form-grid { grid-template-columns: 1fr; }
+	.settings-field-wide { grid-column: auto; }
+	.settings-panel { padding: 14px; }
+	.settings-panel-heading { align-items: flex-start; }
+	.checklist-editor-item { grid-template-columns: 18px 34px minmax(0, 1fr) 25px; gap: 6px; padding: 9px; }
+	.checklist-editor-fields { grid-template-columns: 1fr; }
+	.checklist-photo-control { padding-left: 0; }
+	.checklist-order button { width: 25px; }
+	.settings-form-actions { position: sticky; bottom: 0; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: var(--canvas); }
+	.settings-form-actions > * { flex: 1; }
+}

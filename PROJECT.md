@@ -27,10 +27,13 @@ Customer self-service, multi-tenant support and other future possibilities are o
 
 The application must support managing bookable facilities/units.
 
-Managers must be able to:
-- Create, edit and deactivate facilities.
+Administrators and Rental Managers must be able to:
+- Create, edit and deactivate/reactivate facilities.
 - Manage facility-specific reservation settings.
 - Associate reservation templates with specific facilities.
+- Maintain an independent ordered cleaning checklist for each facility, including adding, editing, removing and reordering steps.
+
+Each cleaning checklist step contains only a required title and a required reference photograph. Instructions and descriptions are not part of a checklist step. Each facility must have at least one checklist step, and every step requires a reference photograph.
 
 Each facility must have a mandatory cleaning-duration setting. It represents the time required to clean the facility after Customer use. It determines the duration of automatically generated Cleaning reservations and is not a separate cleaning-buffer setting.
 
@@ -227,11 +230,11 @@ Automatic staff scheduling based on working shifts and workload is outside the i
 
 ### 8.4 Cleaning staff workflow
 
-#### Global checklist configuration and execution
+#### Facility-specific checklist configuration and execution
 
-Managers maintain one globally configured, ordered Cleaning checklist. Each item has a title, instructions and a reference photograph. Every checklist item requires one completion photograph.
+Each facility has its own independent ordered Cleaning checklist. Administrators and Rental Managers manage it from the facility's Settings details page. A checklist step contains only a title and reference photograph; no instructions or descriptions are maintained. Every step requires one completion photograph.
 
-When a Cleaning workflow starts, it snapshots the current checklist, including item order, instructions and reference-photo versions. Later changes to the global checklist affect new workflows only; existing workflows retain their original checklist snapshot.
+When a Cleaning workflow is initialized, it snapshots the facility's current checklist, including step order, titles and reference-photo content. A checklist change affects new Cleaning workflows only. Before a facility checklist is changed, existing Cleaning reservations for that facility must receive their workflow snapshots from the current checklist so later configuration changes cannot alter work already scheduled. Existing workflow and review snapshots remain immutable. Checklists cannot be copied between facilities.
 
 The reference photograph is displayed as a semi-transparent overlay directly on the live camera preview so staff can align the camera framing. Staff can adjust overlay transparency, capture a photo, preview it and retake it. The reference overlay is not included in the captured photograph. Photos are captured using the device camera only; selecting existing files from device storage is not supported.
 
@@ -419,6 +422,10 @@ Share request-recovery conventions between two thin integrations: HTMX lifecycle
 - Prevent infinite retries and duplicate submissions.
 
 ### 14.6 Shared settings and user preferences
+
+Workspace Settings is a dedicated area for operational configuration. On desktop, category navigation appears beside the selected category content. On mobile, Settings opens as a category list and each category opens as its own page with a back link. Each category has its own URL. Personal account details, password changes and individual preferences remain under Profile.
+
+The initial implemented category is Units. It contains facility details, tags, cleaning duration, activation and the facility-specific cleaning checklist. Other categories should be introduced when their functionality is implemented, not as empty placeholders.
 
 Administrators and Rental Managers can configure two global palettes: Selected calendar units colors and reservation type colors (Customer, Cleaning, Offline). Palette values are hexadecimal HTML/CSS colors, validated with live previews. Exact duplicates are rejected after case normalization; visually similar colors are allowed. The facility palette contains one or more colors and determines the maximum number of facilities selectable at once. Changes apply on the next calendar load and do not force-refresh open calendars.
 
