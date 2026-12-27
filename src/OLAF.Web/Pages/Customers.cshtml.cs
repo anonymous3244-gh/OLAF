@@ -82,10 +82,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 			return NewPartial();
 		}
 
-		await customers.CreateAsync(
-			new CreateCustomerInput(DisplayCaption, Phone, Email, Notes),
-			CurrentUser(),
-			ct);
+		await customers.CreateAsync(CurrentUser(), DisplayCaption, Phone, Email, Notes, ct);
 
 		Response.StatusCode = StatusCodes.Status204NoContent;
 		Response.Headers["HX-Trigger"] = "customerSaved";
@@ -119,12 +116,7 @@ public sealed class CustomersModel(ICustomerService customers) : PageModel
 
 		if (CustomerId is not int id) return BadRequest();
 
-		var updated = await customers.UpdateAsync(
-			id,
-			new UpdateCustomerInput(DisplayCaption, Phone, Email, Notes),
-			CurrentUser(),
-			ct);
-
+		var updated = await customers.UpdateAsync(CurrentUser(), id, DisplayCaption, Phone, Email, Notes, ct);
 		if (updated is null) return NotFound();
 
 		Response.StatusCode = StatusCodes.Status204NoContent;
