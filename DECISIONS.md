@@ -1,6 +1,6 @@
 # OLAF — Decision Log
 
-Last updated: 2026-11-28
+Last updated: 2026-12-27
 
 This document is the authoritative record of why significant business and technical choices were made. Functional requirements and business rules are maintained in `PROJECT.md`; technical architecture guidance is maintained in `ARCHITECTURE.md`.
 
@@ -502,3 +502,12 @@ Switching units must preserve the calendar's exact current scroll position. The 
 Retain the responsive calendar layout: a weekly timeline on desktop/tablet and a single-day calendar on mobile. A fresh calendar opening starts on today. The default displayed-hours range is 06:00–23:00 and does not restrict bookings. Cancelled reservations are hidden by default; the Show cancelled toggle resets on each fresh calendar opening. Remember the selected unit per user and browser/device in local storage.
 
 This replaces the multi-unit combined timeline and side-by-side overlap presentation from DEC-037. Cross-unit overlaps are no longer a calendar layout concern because only one unit is displayed at a time; same-unit conflicts remain governed by availability rules.
+
+### DEC-060 — Global Cleaning checklist snapshots
+- **Date:** 2026-12-27
+- **Status:** Accepted
+- **Related feature:** CLN
+
+Managers maintain one globally configured, ordered Cleaning checklist. Each item has a title, instructions and a reference photograph, and every item requires a completion photo. A Cleaning workflow snapshots the checklist definition, order and reference-photo versions when the workflow starts. Later edits to the global checklist affect new workflows only; existing workflows retain their original snapshot.
+
+Staff align the live device-camera preview with the item's reference photograph, displayed as an adjustable semi-transparent overlay. The overlay is not part of the captured photograph. Photos are captured using the device camera only; selecting existing files is not supported. Staff may save incomplete progress and resume later. Initial submission requires a photo for every item; correction resubmission requires a new photo only for the steps identified by the latest correction review. Earlier submitted photos and review snapshots remain immutable.

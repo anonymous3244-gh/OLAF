@@ -1,0 +1,37 @@
+@model OLAF.Web.Models.Cleaning.CleaningIndexViewModel
+@{
+	ViewData["Title"] = "Cleaning tasks";
+}
+<section class="cleaning-page">
+	<div class="cleaning-page-heading">
+		<div><p class="dialog-eyebrow">CLEANING STAFF</p><h2>Your cleaning tasks</h2><p>Claim an available task or continue work already assigned to you.</p></div>
+	</div>
+	@if (ViewBag.IsManagerPreview == true)
+	{
+		<p class="cleaning-preview-note">Manager preview mode: tasks you claim here are assigned to your manager account, allowing you to test the staff checklist and then review your own submission.</p>
+	}
+	@if (TempData["CleaningError"] is string error) { <p class="cleaning-alert">@error</p> }
+	@if (Model.Tasks.Length == 0)
+	{
+		<div class="cleaning-empty"><strong>No cleaning tasks available</strong><span>New tasks will appear here when they are scheduled.</span></div>
+	}
+	else
+	{
+		<div class="cleaning-task-list">
+			@foreach (var task in Model.Tasks)
+			{
+				var available = task.Workflow.IsAvailableToStaff;
+				var correction = task.Workflow.Status == OLAF.Domain.Cleaning.CleaningStatus.CorrectionRequested;
+				<a class="cleaning-task-card" asp-action="Details" asp-route-id="@task.Reservation.Id">
+					<div class="cleaning-task-main">
+						<div class="cleaning-task-topline"><strong>@task.Facility.Name</strong><span class="cleaning-status @(correction ? "correction" : available ? "available" : "in-progress")">@(correction ? "Corrections requested" : available ? "Available" : "In progress")</span></div>
+						<span>@task.Reservation.StartsAt.ToLocalTime().ToString("ddd, d MMM · HH:mm") – @task.Reservation.EndsAt.ToLocalTime().ToString("HH:mm")</span>
+						<small>@task.Workflow.Steps.Count(x => x.PhotoDataUrl is not null && !x.RequiresCorrection) of @task.Workflow.Steps.Count checklist photos captured</small>
+					</div>
+					<span class="cleaning-task-arrow">›</span>
+				</a>
+			}
+		</div>
+	}
+	<p class="cleaning-prototype-note">Prototype · Progress and captured photos are held in memory and reset when the application restarts.</p>
+</section>

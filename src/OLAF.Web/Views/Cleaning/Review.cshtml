@@ -1,0 +1,23 @@
+@model OLAF.Web.Models.Cleaning.CleaningReviewQueueViewModel
+@{
+	ViewData["Title"] = "Cleaning review";
+}
+<section class="cleaning-page">
+	<div class="cleaning-page-heading"><div><p class="dialog-eyebrow">MANAGER WORKSPACE</p><h2>Awaiting approval</h2><p>Review submitted cleaning photos and approve the task or request specific corrections.</p></div><a class="secondary-button" asp-action="Index">Preview staff checklist</a></div>
+	@if (TempData["CleaningError"] is string error) { <p class="cleaning-alert">@error</p> }
+	@if (Model.Tasks.Length == 0)
+	{
+		<div class="cleaning-empty"><strong>Nothing to review</strong><span>Submitted cleaning tasks will appear here.</span></div>
+	}
+	else
+	{
+		<div class="cleaning-task-list">
+			@foreach (var task in Model.Tasks)
+			{
+				<a class="cleaning-task-card" asp-action="ReviewDetails" asp-route-id="@task.Reservation.Id">
+					<div class="cleaning-task-main"><div class="cleaning-task-topline"><strong>@task.Facility.Name</strong><span class="cleaning-status review">Ready for review</span></div><span>@task.Reservation.StartsAt.ToLocalTime().ToString("ddd, d MMM · HH:mm")</span><small>@task.Workflow.Steps.Count(x => x.PhotoDataUrl is not null) checklist photos submitted</small></div><span class="cleaning-task-arrow">›</span>
+				</a>
+			}
+		</div>
+	}
+</section>

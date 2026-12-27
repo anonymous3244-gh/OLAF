@@ -1,0 +1,90 @@
+@model OLAF.Web.Models.Cleaning.CleaningDetailsViewModel
+@{
+	ViewData["Title"] = "Cleaning task";
+	var assigned = Model.Workflow.AssignedStaffId is not null;
+}
+<section class="cleaning-page cleaning-detail-page">
+	<a class="cleaning-back-link" asp-action="Index">← Back to tasks</a>
+	<div class="cleaning-detail-header">
+		<div><p class="dialog-eyebrow">CLEANING TASK #@Model.Reservation.Id</p><h2>@Model.Facility.Name</h2><p>@Model.Reservation.StartsAt.ToLocalTime().ToString("dddd, d MMMM · HH:mm") – @Model.Reservation.EndsAt.ToLocalTime().ToString("HH:mm")</p></div>
+		<span class="cleaning-status @(Model.IsCorrection ? "correction" : "in-progress")">@(Model.IsCorrection ? "Corrections requested" : "In progress")</span>
+	</div>
+	<div class="cleaning-detail-card">
+		<div class="cleaning-detail-stat"><span>Checklist progress</span><strong>@Model.Workflow.Steps.Count(x => x.PhotoDataUrl is not null && !x.RequiresCorrection) / @Model.Workflow.Steps.Count</strong></div>
+		<div class="cleaning-progress-track"><span style="width:@(100.0 * Model.Workflow.Steps.Count(x => x.PhotoDataUrl is not null && !x.RequiresCorrection) / Model.Workflow.Steps.Count)%"></span></div>
+		@if (!assigned)
+		{
+			<p>This task is unassigned. Claim it to start the checklist. You can have only one active cleaning task at a time.</p>
+			<form asp-action="Claim" method="post"><input type="hidden" name="id" value="@Model.Reservation.Id" /><button class="primary-button" type="submit">Claim this task</button></form>
+		}
+		else
+		{
+			<p>@(Model.IsCorrection ? "Only the checklist items marked for correction need new photos. Previously approved steps remain part of the submission history." : "Work through each checklist item and capture a photo using your device camera.")</p>
+			<button class="primary-button" id="openChecklist" type="button">Open checklist <span>→</span></button>
+		}
+	</div>
+	@if (Model.Workflow.Reviews.Count > 0)
+	{
+		<div class="cleaning-history"><h3>Previous reviews</h3>
+			@foreach (var review in Model.Workflow.Reviews)
+			{
+				<p><strong>@review.Outcome</strong> · @review.ReviewedAt.ToLocalTime().ToString("d MMM yyyy, HH:mm")</p>
+				@foreach (var step in review.Steps)
+				{
+					@if (!string.IsNullOrWhiteSpace(step.StaffComment)) { <p class="cleaning-history-comment"><b>@step.Title · Staff:</b> @step.StaffComment</p> }
+					@if (!string.IsNullOrWhiteSpace(step.ReviewComment)) { <p class="cleaning-history-comment"><b>@step.Title · Manager:</b> @step.ReviewComment</p> }
+				}
+			}
+		</div>
+	}
+	<p class="cleaning-prototype-note">The reference images are illustrative guides. Camera access requires HTTPS (or localhost) and permission from your browser.</p>
+</section>
+
+@if (assigned)
+{
+	<dialog class="checklist-dialog" id="checklistDialog" aria-labelledby="checklistTitle">
+		<form id="cleaningChecklistForm" method="post">
+			@Html.AntiForgeryToken()
+			<input type="hidden" name="ReservationId" value="@Model.Reservation.Id" />
+			<div class="checklist-dialog-header">
+				<div><p class="dialog-eyebrow">CLEANING CHECKLIST</p><h2 id="checklistTitle">@Model.Facility.Name</h2><p id="checklistCounter"></p></div>
+				<button class="dialog-close" type="button" id="closeChecklist" aria-label="Close checklist">×</button>
+			</div>
+			<div class="checklist-step-data" hidden>
+				@for (var i = 0; i < Model.Steps.Length; i++)
+				{
+					var item = Model.Steps[i];
+					var step = item.Step;
+					var referenceImageUrl = Url.Content("~/_content/OLAF.Web/" + step.ReferenceImagePath);
+					<div data-checklist-step data-index="@i" data-step-id="@step.Id" data-title="@step.Title" data-instructions="@step.Instructions" data-reference="@referenceImageUrl" data-correction="@step.IsCorrectionStep.ToString().ToLowerInvariant()" data-previous-photo="@item.PreviousPhotoDataUrl" data-review-comment="@step.ReviewComment">
+						<input type="hidden" name="Steps[@i].StepId" value="@step.Id" />
+						<input type="hidden" name="Steps[@i].PhotoDataUrl" data-photo-input value="@(step.RequiresCorrection ? string.Empty : step.PhotoDataUrl)" />
+						<input type="hidden" name="Steps[@i].Comment" data-comment-input value="@step.StaffComment" />
+					</div>
+				}
+			</div>
+			<div class="checklist-body">
+				<div class="checklist-item-heading"><div><span class="checklist-item-number" id="checklistNumber"></span><h3 id="checklistStepTitle"></h3></div><p id="checklistInstructions"></p></div>
+				<div class="correction-note" id="correctionNote" hidden></div>
+				<div class="previous-submission" id="previousSubmission" hidden><span>Previous submitted photo</span><img id="previousSubmissionImage" alt="Previously submitted checklist photo" /></div>
+				<div class="camera-stage" id="cameraStage">
+					<video id="cameraVideo" autoplay playsinline muted></video>
+					<img id="referenceOverlay" alt="Reference framing guide" />
+					<img id="capturedPreview" alt="Captured checklist photo" hidden />
+					<div class="camera-placeholder" id="cameraPlaceholder"><span>◉</span><strong>Camera preview</strong><small>Allow camera access to align your shot with the reference.</small></div>
+					<div class="camera-stage-label">LIVE CAMERA · REFERENCE OVERLAY</div>
+				</div>
+				<div class="camera-controls">
+					<label for="overlayOpacity">Reference opacity <output id="overlayOpacityValue">45%</output></label>
+					<input id="overlayOpacity" type="range" min="10" max="85" value="45" />
+					<div class="camera-action-row"><button class="secondary-button" type="button" id="capturePhoto">Take photo</button><button class="secondary-button" type="button" id="retakePhoto" hidden>Retake photo</button><span id="photoState">No photo captured</span></div>
+				</div>
+				<label class="checklist-comment-label" for="stepComment">Comment <span>(optional)</span></label>
+				<textarea id="stepComment" rows="2" placeholder="Add a note about this item…"></textarea>
+				<div class="checklist-navigation"><button class="secondary-button" type="button" id="previousStep">Previous</button><span id="stepPosition"></span><button class="secondary-button" type="button" id="nextStep">Next item →</button></div>
+			</div>
+			<div class="checklist-dialog-footer"><p id="checklistMessage" role="status">Save your progress at any time and resume later.</p><div><button class="secondary-button" type="button" id="saveCleaningProgress">Save current progress</button><button class="primary-button" type="button" id="submitCleaning" disabled>Submit for approval</button></div></div>
+		</form>
+	</dialog>
+}
+@section Scripts { <script src="~/_content/OLAF.Web/js/cleaning.js" asp-append-version="true"></script> }

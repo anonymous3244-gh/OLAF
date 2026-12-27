@@ -47,6 +47,12 @@ public sealed class InMemoryReservationRepository : IReservationRepository
 		lock (_sync) return Task.FromResult(_items.Where(x => x.FacilityId == facilityId && x.StartsAt < to && x.EndsAt > from && (includeCancelled || !x.IsCancelled)).OrderBy(x => x.StartsAt).ToArray());
 	}
 
+	public Task<Reservation[]> GetCleaningReservationsAsync(CancellationToken ct = default)
+	{
+		ct.ThrowIfCancellationRequested();
+		lock (_sync) return Task.FromResult(_items.Where(x => x.Type == ReservationType.Cleaning && !x.IsCancelled).OrderBy(x => x.StartsAt).ToArray());
+	}
+
 	public Task<Reservation?> GetByIdAsync(int id, CancellationToken ct = default)
 	{
 		ct.ThrowIfCancellationRequested();

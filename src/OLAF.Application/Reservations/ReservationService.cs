@@ -14,6 +14,9 @@ public sealed class ReservationService(IReservationRepository reservations, IFac
 	public Task<Reservation[]> GetCalendarAsync(DateTimeOffset from, DateTimeOffset to, string facilityId, bool includeCancelled = false, CancellationToken ct = default)
 		=> reservations.GetCalendarAsync(from, to, facilityId, includeCancelled, ct);
 
+	public Task<Reservation[]> GetCleaningReservationsAsync(CancellationToken ct = default)
+		=> reservations.GetCleaningReservationsAsync(ct);
+
 	public Task<Reservation?> GetByIdAsync(int id, CancellationToken ct = default) => reservations.GetByIdAsync(id, ct);
 
 	public Task<Reservation?> CheckAvailabilityAsync(string facilityId, DateTimeOffset startsAt, DateTimeOffset endsAt, int? excludingId = null, CancellationToken ct = default)

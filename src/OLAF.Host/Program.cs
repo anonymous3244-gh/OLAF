@@ -5,19 +5,23 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using OLAF.Application.Cleaning;
 using OLAF.Application.Customers;
 using OLAF.Application.Facilities;
 using OLAF.Application.Reservations;
 using OLAF.Contracts.Application.Authorization;
+using OLAF.Contracts.Application.Cleaning;
 using OLAF.Contracts.Application.Customers;
 using OLAF.Contracts.Application.Facilities;
 using OLAF.Contracts.Application.Reservations;
+using OLAF.Contracts.Persistence.Cleaning;
 using OLAF.Contracts.Persistence.Customers;
 using OLAF.Contracts.Persistence.Facilities;
 using OLAF.Contracts.Persistence.Reservations;
 using OLAF.Host.Extensions;
 using OLAF.Identity.Claims;
 using OLAF.Identity.Users;
+using OLAF.Persistence.Cleaning;
 using OLAF.Persistence.Customers;
 using OLAF.Persistence.Facilities;
 using OLAF.Persistence.Reservations;
@@ -85,6 +89,13 @@ builder.Services.AddAuthorization(options =>
 			.RequireNoClaim(OlafClaimTypes.MustChangePassword, "true"));
 
 	options.AddPolicy(
+		AuthorizationPolicies.CleaningStaffOrManager,
+		policy => policy
+			.RequireAuthenticatedUser()
+			.RequireRole(ApplicationRoles.Administrator, ApplicationRoles.RentalManager, ApplicationRoles.CleaningStaff)
+			.RequireNoClaim(OlafClaimTypes.MustChangePassword, "true"));
+
+	options.AddPolicy(
 		AuthorizationPolicies.CleaningStaff,
 		policy => policy
 			.RequireAuthenticatedUser()
@@ -93,9 +104,11 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ICleaningService, CleaningService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IFacilityService, FacilityService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
+builder.Services.AddSingleton<ICleaningRepository, InMemoryCleaningRepository>();
 builder.Services.AddSingleton<ICustomerRepository, InMemoryCustomerRepository>();
 builder.Services.AddSingleton<IFacilityRepository, InMemoryFacilityRepository>();
 builder.Services.AddSingleton<IReservationRepository, InMemoryReservationRepository>();

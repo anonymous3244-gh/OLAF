@@ -1,0 +1,44 @@
+@model OLAF.Web.Models.Cleaning.CleaningReviewDetailsViewModel
+@{
+	ViewData["Title"] = "Review cleaning";
+}
+<section class="cleaning-page cleaning-review-page">
+	<a class="cleaning-back-link" asp-action="Review">← Back to review queue</a>
+	<div class="cleaning-detail-header"><div><p class="dialog-eyebrow">CLEANING REVIEW #@Model.Reservation.Id</p><h2>@Model.Facility.Name</h2><p>@Model.Reservation.StartsAt.ToLocalTime().ToString("dddd, d MMMM · HH:mm") – @Model.Reservation.EndsAt.ToLocalTime().ToString("HH:mm")</p></div><span class="cleaning-status review">Ready for review</span></div>
+	<form asp-action="Decide" asp-route-id="@Model.Reservation.Id" method="post" id="cleaningReviewForm">
+		@Html.AntiForgeryToken()
+		<div class="review-step-list">
+			@foreach (var step in Model.Workflow.Steps)
+			{
+				var referenceImageUrl = Url.Content("~/_content/OLAF.Web/" + step.ReferenceImagePath);
+				<article class="review-step-card">
+					<div class="review-step-heading"><span>@step.SortOrder.ToString("00")</span><div><h3>@step.Title</h3><p>@step.Instructions</p></div></div>
+					<div class="review-photo-grid">
+						<figure><figcaption>Reference</figcaption><img src="@referenceImageUrl" alt="Reference for @step.Title" /></figure>
+						<figure><figcaption>Staff photo</figcaption>
+							@if (step.PhotoDataUrl is not null)
+							{
+								<div class="review-overlay-frame"><img class="review-submitted-photo" src="@step.PhotoDataUrl" alt="Submitted photo for @step.Title" /><img class="review-reference-overlay" src="@referenceImageUrl" alt="" hidden /></div>
+								<button class="review-overlay-toggle" type="button">Overlay reference</button>
+							}
+							else { <div class="review-photo-missing">No photo submitted</div> }
+						</figure>
+					</div>
+					@if (!string.IsNullOrWhiteSpace(step.StaffComment)) { <p class="review-staff-comment"><strong>Staff comment:</strong> @step.StaffComment</p> }
+					<label class="review-comment-label" for="comment-@step.Id">Correction comment <span>(required only if requesting corrections)</span></label>
+					<textarea id="comment-@step.Id" name="Comments[@step.Id]" rows="2" placeholder="Describe what needs to be corrected…"></textarea>
+				</article>
+			}
+		</div>
+		<div class="review-decision-bar"><p>Approval ends the workflow. Requesting corrections requires at least one step comment.</p><div><button class="secondary-button" type="submit" name="Approved" value="false">Request corrections</button><button class="primary-button" type="submit" name="Approved" value="true">Approve cleaning</button></div></div>
+	</form>
+</section>
+@section Scripts {
+<script>
+(() => document.querySelectorAll('.review-overlay-toggle').forEach(button => button.addEventListener('click', () => {
+	const overlay = button.parentElement.querySelector('.review-reference-overlay');
+	overlay.hidden = !overlay.hidden;
+	button.textContent = overlay.hidden ? 'Overlay reference' : 'Hide reference overlay';
+})))();
+</script>
+}

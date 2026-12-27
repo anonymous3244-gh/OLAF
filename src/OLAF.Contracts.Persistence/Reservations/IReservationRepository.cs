@@ -8,6 +8,7 @@ namespace OLAF.Contracts.Persistence.Reservations;
 public interface IReservationRepository
 {
 	Task<Reservation[]> GetCalendarAsync(DateTimeOffset from, DateTimeOffset to, string facilityId, bool includeCancelled, CancellationToken ct = default);
+	Task<Reservation[]> GetCleaningReservationsAsync(CancellationToken ct = default);
 	Task<Reservation?> GetByIdAsync(int id, CancellationToken ct = default);
 	Task<Reservation?> FindConflictAsync(string facilityId, DateTimeOffset startsAt, DateTimeOffset endsAt, int? excludingId = null, CancellationToken ct = default);
 	Task<Reservation[]> CreateAsync(NewReservation input, TimeSpan? cleaningDuration, CancellationToken ct = default);

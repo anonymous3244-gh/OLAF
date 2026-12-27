@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OLAF.Contracts.Application.Authorization;
 using OLAF.Contracts.Application.Facilities;
 using OLAF.Contracts.Application.Reservations;
 using OLAF.Domain.Reservations;
@@ -13,12 +14,14 @@ using OLAF.Web.Models.Calendar;
 
 namespace OLAF.Web.Controllers;
 
-[Authorize(Policy = AuthorizationPolicies.Manager)]
+[Authorize]
 public sealed class HomeController(IFacilityService facilities, IReservationService reservations) : Controller
 {
 	[HttpGet]
 	public async Task<IActionResult> Index(DateTime? date, string? facilityId, CancellationToken ct = default)
 	{
+		if (User.IsInRole(ApplicationRoles.CleaningStaff)) return RedirectToAction("Index", "Cleaning");
+		if (!User.IsInRole(ApplicationRoles.Administrator) && !User.IsInRole(ApplicationRoles.RentalManager)) return Forbid();
 		var selectedDate = (date ?? DateTime.Today).Date;
 		var activeFacilities = await facilities.GetActiveAsync(ct);
 		if (activeFacilities.Length == 0)
@@ -27,6 +30,7 @@ public sealed class HomeController(IFacilityService facilities, IReservationServ
 		return View(await BuildCalendarAsync(selectedDate, selected.Id, false, ct));
 	}
 
+	[Authorize(Policy = AuthorizationPolicies.Manager)]
 	[HttpGet]
 	public async Task<IActionResult> Calendar(DateTime date, string facilityId, bool includeCancelled = false, CancellationToken ct = default)
 		=> PartialView("_CalendarGrid", await BuildCalendarAsync(date, facilityId, includeCancelled, ct));

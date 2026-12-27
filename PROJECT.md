@@ -227,6 +227,16 @@ Automatic staff scheduling based on working shifts and workload is outside the i
 
 ### 8.4 Cleaning staff workflow
 
+#### Global checklist configuration and execution
+
+Managers maintain one globally configured, ordered Cleaning checklist. Each item has a title, instructions and a reference photograph. Every checklist item requires one completion photograph.
+
+When a Cleaning workflow starts, it snapshots the current checklist, including item order, instructions and reference-photo versions. Later changes to the global checklist affect new workflows only; existing workflows retain their original checklist snapshot.
+
+The reference photograph is displayed as a semi-transparent overlay directly on the live camera preview so staff can align the camera framing. Staff can adjust overlay transparency, capture a photo, preview it and retake it. The reference overlay is not included in the captured photograph. Photos are captured using the device camera only; selecting existing files from device storage is not supported.
+
+Staff may save incomplete checklist progress and resume later. Initial submission requires a new photo for every checklist item. A correction submission requires a new photo only for each item commented on in the latest correction review. Staff can see the previously submitted photo and manager comment for each correction item. Earlier review photos remain immutable.
+
 Cleaning staff must be able to:
 - View Cleaning reservations assigned to them and unassigned Cleaning reservations, but not tasks assigned to other staff.
 - See upcoming cleaning deadlines and open eligible task details.
@@ -259,11 +269,11 @@ A task may go through multiple correction and review cycles. Each submission cre
 
 For a CorrectionRequested review, only steps commented on in that latest correction-requested review require new work. Previously approved steps do not reappear in the staff workflow. For each correction step, staff can see the previously submitted photo and the manager's comment. Initial submission requires one photo for every checklist step; a correction submission requires one new photo for each step requiring correction. Each step has exactly one photo per review.
 
-Staff can preview and replace photos before submitting. There is no draft-saving; photo capture and submission happen in one sitting. Photos are captured using the device camera only; selecting existing files from device storage is not supported. The same camera flow is used on phones, tablets and desktop browsers where a camera is available. If no camera is available, submission cannot proceed. Browser camera restrictions discourage reuse of old images but are not treated as protection against virtual-camera workarounds.
+Staff can preview and replace photos before submitting. Staff may save incomplete checklist progress and resume later. The submission button remains disabled until every outstanding checklist item has its required new photo. Photos are captured using the device camera only; selecting existing files from device storage is not supported. The same camera flow is used on phones, tablets and desktop browsers where a camera is available. If no camera is available, submission cannot proceed. Browser camera restrictions discourage reuse of old images but are not treated as protection against virtual-camera workarounds.
 
 Managers can review each submitted step, toggle the original/reference photo over the submitted photo for comparison, and leave one optional multiline comment per step. Comments and decisions remain attached to their specific Review. There are no comment threads or replies.
 
-Pending tasks do not count as work in progress and multiple non-overlapping tasks may be assigned to one staff member. ReadyForReview and CorrectionRequested tasks count as work in progress; Approved tasks do not. A staff member cannot have overlapping assigned Cleaning reservations, regardless of facility or task status.
+Pending tasks do not count as work in progress and multiple non-overlapping tasks may be assigned to one staff member. ReadyForReview and CorrectionRequested tasks count as work in progress; Approved tasks do not. A staff member can have only one active Cleaning task at a time. ReadyForReview and CorrectionRequested tasks remain active until Approved; Pending unassigned tasks do not count as active work.
 
 Managers may assign or reassign a Cleaning task until its scheduled end time has passed. Only active Cleaning Staff accounts are available in the assignment selector. All managers can see all Cleaning reservations. Deactivating a staff account does not automatically change its assignments; an Administrator must handle reassignment when necessary.
 

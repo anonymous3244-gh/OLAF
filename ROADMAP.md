@@ -1,6 +1,6 @@
 # OLAF — Development Roadmap
 
-Last updated: 2026-11-22
+Last updated: 2026-12-27
 
 ## 1. Development status
 
@@ -127,7 +127,7 @@ This roadmap defines implementation order and completion outcomes. Functional re
 
 ## 5. Current checkpoint
 
-Continue Phase 1 — Application foundation with M6: complete the responsive MVC layout and integrate HTMX. The Customer (CUS) vertical slice is implemented through the domain, application service, in-memory repository, secured MVC management UI and reservation customer picker. Customer reservation history remains dependent on the Reservation (RES) model and is completed with that vertical slice.
+Continue Phase 1 — Application foundation with M6: complete the responsive MVC layout and integrate HTMX. A temporary in-memory Cleaning Staff checklist UX prototype has also been added for usability testing; it is not the completed Phase 4 implementation. The Customer (CUS) vertical slice is implemented through the domain, application service, in-memory repository, secured MVC management UI and reservation customer picker. Customer reservation history remains dependent on the Reservation (RES) model and is completed with that vertical slice.
 
 The MVC and HTMX conventions, customer identification rules and initial in-memory persistence approach are recorded in `DECISIONS.md` and `ARCHITECTURE.md`.
 
@@ -138,4 +138,4 @@ M6 requirements and interaction decisions have been consolidated in `PROJECT.md`
 - In-app notifications and Web Push behavior.
 - Shared calendar settings, user preferences and account management.
 
-M6 implementation is not yet complete. Continue with implementation in small milestones, validating each part against the requirements. Do not reopen accepted decisions unless implementation reveals a concrete conflict or limitation.
+M6 implementation is not yet complete. The Cleaning prototype uses sample reference illustrations and in-memory progress/photos; global checklist management, durable file-based photo storage, production review coordination, notifications and audit history remain outstanding. Continue with implementation in small milestones, validating each part against the requirements. Do not reopen accepted decisions unless implementation reveals a concrete conflict or limitation.
