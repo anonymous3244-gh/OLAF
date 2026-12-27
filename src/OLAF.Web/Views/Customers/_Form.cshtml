@@ -1,8 +1,8 @@
-@model OLAF.Web.Pages.CustomersModel
-<form method="post" asp-page="/Customers" asp-page-handler="Save"
-		hx-post="/Customers?handler=Save"
-		hx-target="#customersResults"
-		hx-swap="outerHTML">
+@model OLAF.Web.Models.Customers.CustomerFormViewModel
+<form method="post" asp-controller="Customers" asp-action="Save"
+		hx-post="/Customers/Save"
+		hx-target="#customerDialogContent"
+		hx-swap="innerHTML">
 	<div class="reservation-dialog-header">
 		<div>
 			<p class="dialog-eyebrow">CUSTOMER MANAGEMENT</p>

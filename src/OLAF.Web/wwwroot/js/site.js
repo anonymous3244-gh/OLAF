@@ -1,5 +1,13 @@
 (() => {
   const body = document.body;
+
+  // Validation failures return the same HTML partial with HTTP 422.
+  document.body.addEventListener('htmx:beforeSwap', (event) => {
+    if (event.detail.xhr.status === 422) {
+      event.detail.shouldSwap = true;
+      event.detail.isError = false;
+    }
+  });
   const sidebar = document.getElementById('sidebar');
   const menuButton = document.getElementById('mobileMenuButton');
   const drawerCloseButton = document.getElementById('drawerCloseButton');

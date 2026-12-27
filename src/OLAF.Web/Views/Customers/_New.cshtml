@@ -1,6 +1,6 @@
-@model OLAF.Web.Pages.CustomersModel
-<form id="customerForm" method="post" asp-page="/Customers" asp-page-handler="Create"
-		hx-post="/Customers?handler=Create"
+@model OLAF.Web.Models.Customers.CustomerFormViewModel
+<form id="customerForm" method="post" asp-controller="Customers" asp-action="Create"
+		hx-post="/Customers/Create"
 		hx-target="#customerDialogContent"
 		hx-swap="innerHTML">
 	<div class="reservation-dialog-header">

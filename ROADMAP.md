@@ -45,7 +45,7 @@ This roadmap defines implementation order and completion outcomes. Functional re
 - [x] **M3:** Configure ASP.NET Core Identity authentication.
 - [x] **M4:** Implement the initial roles and authorization (USR).
 - [x] **M5:** Implement one-time initial Administrator provisioning and mandatory first-login password change.
-- [ ] **M6:** Establish the responsive Razor Pages layout and integrate HTMX.
+- [ ] **M6:** Establish the responsive MVC layout and integrate HTMX.
 - [ ] **M7:** Configure the deployment foundation.
 - [ ] **M8:** Establish integration and acceptance testing.
 
@@ -127,9 +127,9 @@ This roadmap defines implementation order and completion outcomes. Functional re
 
 ## 5. Current checkpoint
 
-Continue Phase 1 — Application foundation with M6: complete the responsive Razor Pages layout and integrate HTMX. The Customer (CUS) vertical slice is now implemented through the domain, application service, in-memory repository, secured API, Razor Pages management UI and reservation customer picker. Customer reservation history remains dependent on the Reservation (RES) model and is completed with that vertical slice.
+Continue Phase 1 — Application foundation with M6: complete the responsive MVC layout and integrate HTMX. The Customer (CUS) vertical slice is implemented through the domain, application service, in-memory repository, secured MVC management UI and reservation customer picker. Customer reservation history remains dependent on the Reservation (RES) model and is completed with that vertical slice.
 
-The API and HTMX conventions, customer identification rules and initial in-memory persistence approach are recorded in `DECISIONS.md` and `ARCHITECTURE.md`.
+The MVC and HTMX conventions, customer identification rules and initial in-memory persistence approach are recorded in `DECISIONS.md` and `ARCHITECTURE.md`.
 
 M6 requirements and interaction decisions have been consolidated in `PROJECT.md` and `DECISIONS.md`. Planning coverage includes:
 - Responsive shared calendar, navigation, selection and refresh behavior.

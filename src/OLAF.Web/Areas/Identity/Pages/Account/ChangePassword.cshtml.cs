@@ -53,7 +53,7 @@ public class ChangePasswordModel(UserManager<ApplicationUser> userManager, SignI
 
 		await signInManager.RefreshSignInAsync(user);
 
-		return RedirectToPage("/Index");
+		return RedirectToAction("Index", "Home", new { area = "" });
 	}
 
 	private PageResult PageWithErrors(IEnumerable<string> errors)

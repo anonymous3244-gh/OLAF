@@ -1,5 +1,3 @@
-﻿@page
-@model IndexModel
 @{
 	ViewData["Title"] = "Calendar";
 }
@@ -160,14 +158,14 @@
 					<label for="customerSearch">Customer</label>
 					<div class="customer-picker-row">
 						<input id="customerSearch" name="s" type="search" autocomplete="off" placeholder="Search by name, phone, or email"
-								hx-get="/Customers?handler=Search"
+								hx-get="/Customers/Search"
 								hx-trigger="input changed delay:300ms"
 								hx-target="#customerSearchResults"
 								hx-swap="innerHTML"
 								hx-params="s"
 								hx-sync="this:replace">
 						<button class="secondary-icon-button" id="newCustomerButton" type="button" aria-label="Create customer" title="Create customer"
-								hx-get="/Customers?handler=New"
+								hx-get="/Customers/New"
 								hx-target="#customerDialogContent"
 								hx-swap="innerHTML">
 							＋

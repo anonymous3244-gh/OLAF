@@ -332,17 +332,17 @@ The manager assigns and maintains the customer display caption used for operatio
 
 ### DEC-050 — Resource-oriented API conventions
 - **Date:** 2026-11-22
-- **Status:** Accepted
+- **Status:** Superseded by DEC-058
 - **Related architecture:** ARCHITECTURE.md
 
-Expose the application API under `/api/v1` using resource-oriented URIs, HTTP methods and status codes (Richardson Maturity Model Level 2). Use JSON for ordinary API responses and DTOs that are separate from domain entities. Use POST for resource creation and PUT for updates; updates must be idempotent, including partial updates where the request semantics are explicitly defined. Do not introduce PATCH or Idempotency-Key handling. Enforce uniqueness, business constraints and concurrency safety at the persistence boundary; preliminary availability checks are not sufficient to prevent concurrent conflicts.
+The previously proposed `/api/v1` REST/JSON API is not part of the current application scope. Reconsider API conventions only when a separate API is actually required.
 
 ### DEC-051 — Shared JSON and HTMX action responses
 - **Date:** 2026-11-22
-- **Status:** Accepted
+- **Status:** Superseded by DEC-058
 - **Related architecture:** ARCHITECTURE.md
 
-A single controller action handles each operation and invokes the application service once. Actions marked with the parameterless `[CanReturnHtmx]` attribute support two representations: ordinary requests receive the DTO as JSON; requests carrying `HX-Request` receive the corresponding Razor partial. A centralized MVC result filter performs the conversion for successful DTO results. The partial path is inferred from the MVC controller/action descriptors using the established view convention; the partial must exist, and a missing partial is an error rather than a silent fallback. Do not use the `Accept` header to select the representation. Append `Vary: HX-Request` without discarding existing values. Leave unsuccessful results untouched and preserve relevant response status codes and headers.
+Do not share one action between JSON API clients and browser/HTMX interactions. The proposed `[CanReturnHtmx]` attribute and centralized JSON/HTMX result filter are not part of the current architecture.
 
 ### DEC-052 — In-memory repositories before domain schema stabilization
 - **Date:** 2026-11-22
@@ -436,10 +436,10 @@ Customer records contain a required manager-controlled display caption, optional
 
 ### DEC-054 — Customer activation endpoint
 - **Date:** 2026-11-22
-- **Status:** Accepted
+- **Status:** Superseded by DEC-058
 - **Related feature:** CUS
 
-Use `PUT /api/v1/customers/{id}/activation` to change a customer's active state in either direction. The request explicitly supplies the desired active state; do not create separate activation and deactivation endpoints.
+The proposed REST endpoint is not part of the current application. The browser UI changes customer activation through its HTML/HTMX workflow and explicitly supplies the desired active state; activation and deactivation remain one operation.
 
 
 ### DEC-055 — Repository-owned identity generation and immutable customer snapshots
@@ -476,3 +476,16 @@ Use the following project boundaries: `OLAF.Host` is the executable web composit
 Keep `ApplicationUser` and Identity claim integration in `OLAF.Identity`, while `ApplicationDbContext` and EF Core stores remain in `OLAF.Persistence`. The Web project may use ASP.NET Core Identity directly for its presentation flows but must not reference concrete Application or Persistence implementations. `OLAF.Host` selects and wires the implementations. Do not add a separate presentation-contract project or account-service wrapper without a concrete need.
 
 The existing development migrations are disposable and may be replaced by a clean baseline when the beta database schema is established.
+
+### DEC-058 — MVC application UI and HTML-only HTMX interactions
+- **Date:** 2026-12-27
+- **Status:** Accepted
+- **Related architecture:** ARCHITECTURE.md
+
+Use ASP.NET Core MVC controllers and views for all OLAF application-facing pages and their HTMX interactions. Keep the scaffolded ASP.NET Core Identity UI as Razor Pages; retain Razor Pages registration and endpoint mapping for that UI. This is the deliberate exception to the MVC application UI convention.
+
+The current application exposes browser-facing HTML only. Do not maintain REST/JSON API endpoints, dual-purpose JSON/HTMX actions, the `[CanReturnHtmx]` attribute or a centralized result filter that converts action results. If an external API is needed later, implement it as separately scoped endpoints with its own transport contracts and appropriate authentication.
+
+Keep HTMX target and swap decisions in HTML. Use `HX-Trigger` for semantic events and let the page decide what to refresh. Return HTTP 422 with the relevant partial for validation failures, and HTTP 204 with a semantic trigger after successful operations when the client should refresh authoritative content. Avoid response headers that direct client-side targeting or swapping unless a concrete interaction requires them.
+
+Apply `AutoValidateAntiforgeryTokenAttribute` globally to MVC actions. Form tag helpers generate antiforgery fields that HTMX includes when submitting forms. Identity Razor Pages retain their built-in antiforgery behavior.

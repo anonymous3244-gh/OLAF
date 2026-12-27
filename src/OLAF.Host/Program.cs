@@ -97,7 +97,7 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-	app.UseExceptionHandler("/Error");
+	app.UseExceptionHandler("/Home/Error");
 	app.UseHsts();
 }
 
@@ -107,6 +107,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets().AllowAnonymous();
+app.MapControllerRoute(
+	name: "default",
+	pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages().WithStaticAssets();
 
 app.Run();

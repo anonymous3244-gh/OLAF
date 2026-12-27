@@ -1,4 +1,4 @@
-@model OLAF.Web.Pages.CustomersModel
+@model OLAF.Web.Models.Customers.CustomerDirectoryViewModel
 <div class="customers-status" role="status" aria-live="polite">
 	@Model.Results.Length customer@(Model.Results.Length == 1 ? "" : "s")
 </div>
@@ -25,16 +25,15 @@
 				</div>
 				<div class="customer-card-actions">
 					<button type="button" class="secondary-button"
-							hx-get="/Customers?handler=Edit&amp;id=@customer.Id"
+							hx-get="/Customers/Edit?id=@customer.Id"
 							hx-target="#customerDialogContent"
 							hx-include="#customersFilter"
 							hx-swap="innerHTML">
 						Edit
 					</button>
-					<form method="post" asp-page="/Customers" asp-page-handler="SetActivation"
-							hx-post="/Customers?handler=SetActivation"
-							hx-target="#customersResults"
-							hx-swap="outerHTML">
+					<form method="post" asp-controller="Customers" asp-action="SetActivation"
+							hx-post="/Customers/SetActivation"
+							hx-swap="none">
 						<input type="hidden" name="id" value="@customer.Id">
 						<input type="hidden" name="isActive" value="@((!customer.IsActive).ToString().ToLower())">
 						<button type="submit" class="secondary-button">@(customer.IsActive ? "Deactivate" : "Activate")</button>

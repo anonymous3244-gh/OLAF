@@ -38,7 +38,7 @@ The solution is divided into projects with explicit ownership:
 | Project | Responsibility |
 |---|---|
 | `OLAF.Host` | Executable web host and composition root; configures services, authentication, authorization and the HTTP pipeline |
-| `OLAF.Web` | Razor Pages, MVC controllers, HTMX integration, presentation models and web-specific authorization policies; a class library, not an executable |
+| `OLAF.Web` | MVC controllers and views, scaffolded Identity Razor Pages, HTMX integration, presentation models and web-specific authorization policies; a class library, not an executable |
 | `OLAF.Application` | Concrete application services and use-case orchestration |
 | `OLAF.Contracts.Application` | Application service interfaces, application inputs/results and shared application-level constants |
 | `OLAF.Contracts.Persistence` | Purpose-oriented persistence interfaces and persistence operation contracts |
@@ -62,7 +62,7 @@ The contracts projects are deliberately separate: Application-facing contracts a
 
 `OLAF.Host` is the web application's composition root. It selects concrete implementations, configures the database provider, registers application services and Identity, defines the web authorization policies, and builds the HTTP request pipeline.
 
-`OLAF.Web` contains presentation concerns only. It may depend on application contracts, Domain types used by the current presentation, and the Identity integration needed by the ASP.NET Core Identity UI. It must not reference `OLAF.Application` or `OLAF.Persistence` implementations.
+`OLAF.Web` contains presentation concerns only. Application-facing pages use MVC controllers and views; the scaffolded ASP.NET Core Identity UI remains Razor Pages. The project may depend on application contracts, Domain types used by the current presentation, and the Identity integration needed by the Identity UI. It must not reference `OLAF.Application` or `OLAF.Persistence` implementations.
 
 `OLAF.Application` implements contracts from `OLAF.Contracts.Application` and depends on `OLAF.Contracts.Persistence`, never on a concrete persistence project. `OLAF.Persistence` implements persistence contracts and owns EF Core. `OLAF.Identity` owns `ApplicationUser` and Identity claim integration; it does not own the EF Core DbContext. `OLAF.Persistence` references Identity because its Identity DbContext uses the OLAF user type.
 
@@ -70,44 +70,36 @@ The contracts projects are deliberately separate: Application-facing contracts a
 
 The initial persistence provider is SQL Server Express, configured through the EF Core SQL Server provider. Keep EF Core, DbContext/DbSet, IQueryable and provider-specific types inside `OLAF.Persistence`. The implementation may use EF Core LINQ, raw SQL, stored procedures, transactions, concurrency features and other database capabilities as appropriate. Do not introduce a universal database abstraction solely to anticipate a possible future provider change.
 
-## 7. API design and contracts
+## 7. Browser UI and API boundary
 
-The application API is resource-oriented and uses the `/api/v1` base path. Follow HTTP resource semantics, methods and status codes at Richardson Maturity Model Level 2; HATEOAS links are not required.
+OLAF currently exposes a browser-facing HTML application. MVC controllers return full views or HTML partials for HTMX interactions. Do not maintain REST/JSON API endpoints or make browser actions serve both JSON and HTML representations.
 
-- Use resource nouns in URIs and standard HTTP methods for resource operations.
-- Use POST to create resources and PUT to update them. PUT operations must be idempotent; when an update changes only selected fields, define the meaning of omitted fields explicitly. Do not use PATCH.
-- Return JSON DTOs for ordinary API requests. API DTOs are distinct from domain entities and are mapped at the application/presentation boundary.
-- Keep controllers thin: accept and validate transport input, invoke an application use case and return its result.
-- Enforce business constraints, uniqueness and concurrency requirements at the persistence boundary. A preliminary availability check is useful feedback, but cannot protect against simultaneous conflicting requests by itself.
-- Do not add Idempotency-Key handling by default. Use database constraints and transactional business operations as the source of truth for data integrity.
+If an external API becomes necessary, introduce it as a separately scoped set of endpoints with its own transport contracts and appropriate authentication. Do not reuse cookie-authenticated browser actions as token-authenticated API endpoints.
 
 ## 8. HTMX response integration
 
-An operation has one controller action and one application-service invocation, regardless of whether the caller is an ordinary API client or HTMX.
+Keep HTMX interactions explicit and HTML-oriented:
 
-Actions opt into HTMX representation support using the parameterless `[CanReturnHtmx]` attribute. A centralized MVC result filter examines the action descriptor and successful DTO result:
-- Without the `HX-Request` request header, return the DTO through the normal JSON formatter.
-- With `HX-Request`, render the inferred Razor partial using the DTO as its model.
-- Infer the partial from the MVC controller/action descriptors and the agreed view convention; do not parse the request URL.
-- The inferred partial must exist. Missing partials are configuration/development errors and must throw rather than silently falling back to another representation.
-- Do not use the `Accept` header to choose between JSON and HTML.
-- Append `HX-Request` to the response `Vary` header while preserving existing values.
-- Transform successful DTO results only. Leave unsuccessful results and unrelated result types untouched, and preserve relevant status codes and headers.
-
-The attribute is an explicit declaration that the action supports both representations; the filter should remain focused on this responsibility rather than becoming a general-purpose result-processing framework.
+- Use separate MVC actions for full-page requests and partial requests where their presentation responsibilities differ. Do not use a shared JSON/HTMX result filter or `[CanReturnHtmx]`.
+- Put target and swap decisions in the HTML through HTMX attributes, not response headers that direct client-side presentation.
+- Use `HX-Trigger` to announce semantic server-side events, such as `customerSaved` or `customerActivationChanged`; let the page decide what to refresh.
+- Return HTTP 422 with the relevant HTML partial for validation failures. The client explicitly allows these responses to be swapped.
+- Return HTTP 204 with a semantic `HX-Trigger` after successful operations when the client should refresh authoritative content.
+- Avoid `HX-Retarget`, `HX-Reswap` and out-of-band swaps unless a concrete interaction requires them.
+- Protect unsafe MVC requests with the global antiforgery filter. Form tag helpers generate antiforgery fields, which HTMX includes when submitting the form. Identity Razor Pages retain their built-in antiforgery behavior.
 
 ## 9. Vertical slices and initial persistence
 
-Implement business capabilities as vertical slices, connecting the user interface, API, application use case, domain behavior and persistence contract as each feature is developed. Do not build a separate frontend prototype and later replace its business interactions with a different backend workflow.
+Implement business capabilities as vertical slices, connecting the user interface, application use case, domain behavior and persistence contract as each feature is developed. Do not build a separate frontend prototype and later replace its business interactions with a different backend workflow.
 
 Keep responsibilities distinct:
-- Presentation owns Razor Pages, controllers, HTMX/JavaScript interactions and transport DTOs.
+- Presentation owns MVC controllers and views, the scaffolded Identity Razor Pages, HTMX/JavaScript interactions and presentation models.
 - Application owns use cases, orchestration and repository contracts.
 - Domain owns business entities, value objects and domain rules.
 - Persistence owns repository implementations and database integration.
 - Other Infrastructure components own external technical integrations.
 
-API DTOs must remain separate from Domain entities. Application services depend on purpose-oriented persistence contracts rather than concrete implementation classes. Repository methods describe meaningful operations; do not require every repository to implement generic CRUD methods such as deletion. Do not introduce a universal Query Object dispatcher, specification evaluator or CQRS architecture by default. Specialized read operations may use dedicated query interfaces and result models when appropriate.
+Application services depend on purpose-oriented persistence contracts rather than concrete implementation classes. Repository methods describe meaningful operations; do not require every repository to implement generic CRUD methods such as deletion. Do not introduce a universal Query Object dispatcher, specification evaluator or CQRS architecture by default. Specialized read operations may use dedicated query interfaces and result models when appropriate.
 
 EF Core remains the intended ORM and belongs inside the persistence implementation. It provides mapping, change tracking, LINQ translation, transactions, concurrency support and migrations without requiring Application or Domain to depend on EF Core. Domain entities should encapsulate state and enforce their invariants; do not add public setters or weaken domain behavior solely to satisfy ORM conventions. Use EF Core's private constructors, private setters, backing-field mapping and Fluent API capabilities where appropriate. Keep `DbContext`, `DbSet<T>`, `IQueryable<T>` and provider-specific types out of public application/persistence contracts.
 
