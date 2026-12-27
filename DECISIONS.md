@@ -269,10 +269,10 @@ Accounts are deactivated, never deleted, and retained indefinitely to preserve h
 
 ### DEC-037 — Responsive calendar and selection behavior
 - **Date:** 2026-11-06
-- **Status:** Accepted
+- **Status:** Superseded by DEC-059
 - **Related features:** RES, FAC, USR
 
-Use a weekly combined timeline on desktop/tablet and a single-day calendar on mobile. Calendar navigation opens on today. Selected facilities are shown together; overlapping reservations across facilities appear side by side. Facility colors are dynamically assigned in selector order from a configurable global palette, whose size limits simultaneous selection. Selected facilities are remembered per user and browser/device in local storage. Cancelled reservations are hidden by default and the Show cancelled toggle resets on each fresh calendar opening. The global displayed-hours range defaults to 06:00–23:00 and does not restrict bookings.
+The original calendar decision used a combined timeline showing multiple selected facilities together, with overlapping reservations displayed side by side. Its responsive layout, date-opening behavior, default displayed-hours range and cancelled-reservation visibility are retained in DEC-059.
 
 ### DEC-038 — Reservation forms are modal
 - **Date:** 2026-11-06
@@ -489,3 +489,16 @@ The current application exposes browser-facing HTML only. Do not maintain REST/J
 Keep HTMX target and swap decisions in HTML. Use `HX-Trigger` for semantic events and let the page decide what to refresh. Return HTTP 422 with the relevant partial for validation failures, and HTTP 204 with a semantic trigger after successful operations when the client should refresh authoritative content. Avoid response headers that direct client-side targeting or swapping unless a concrete interaction requires them.
 
 Apply `AutoValidateAntiforgeryTokenAttribute` globally to MVC actions. Form tag helpers generate antiforgery fields that HTMX includes when submitting forms. Identity Razor Pages retain their built-in antiforgery behavior.
+
+### DEC-059 — Single-unit calendar navigation and scroll preservation
+- **Date:** 2026-12-27
+- **Status:** Accepted
+- **Related features:** RES, FAC, USR
+
+The calendar displays reservations for exactly one selected facility/unit at a time. The unit selector remains available for direct selection, with previous/next arrow controls immediately beside it for quick navigation. These arrows move through the units eligible under the current filters and wrap at both ends. Selecting a unit from the dropdown or navigating with the arrows changes only the displayed unit and its reservations; it does not change the current date or calendar period.
+
+Switching units must preserve the calendar's exact current scroll position. The calendar must not jump to the top, the current time, or any reservation. Implement unit changes by updating the reservation content without replacing or resetting the scrollable calendar container.
+
+Retain the responsive calendar layout: a weekly timeline on desktop/tablet and a single-day calendar on mobile. A fresh calendar opening starts on today. The default displayed-hours range is 06:00–23:00 and does not restrict bookings. Cancelled reservations are hidden by default; the Show cancelled toggle resets on each fresh calendar opening. Remember the selected unit per user and browser/device in local storage.
+
+This replaces the multi-unit combined timeline and side-by-side overlap presentation from DEC-037. Cross-unit overlaps are no longer a calendar layout concern because only one unit is displayed at a time; same-unit conflicts remain governed by availability rules.
