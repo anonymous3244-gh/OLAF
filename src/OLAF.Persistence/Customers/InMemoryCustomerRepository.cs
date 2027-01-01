@@ -96,7 +96,6 @@ public sealed class InMemoryCustomerRepository : ICustomerRepository
 				input.UpdatedBy,
 				input.UpdatedAt);
 
-			_customers[id] = updated;
 			return Task.FromResult<Customer?>(updated);
 		}
 	}
@@ -118,7 +117,6 @@ public sealed class InMemoryCustomerRepository : ICustomerRepository
 			}
 
 			var updated = current.SetActive(isActive, updatedBy, updatedAt);
-			_customers[id] = updated;
 			return Task.FromResult<Customer?>(updated);
 		}
 	}

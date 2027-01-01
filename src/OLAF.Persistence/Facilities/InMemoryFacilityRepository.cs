@@ -70,7 +70,13 @@ public sealed class InMemoryFacilityRepository : IFacilityRepository
 		{
 			var index = _facilities.FindIndex(x => x.Id == facility.Id);
 			if (index < 0) return Task.FromResult(false);
-			_facilities[index] = facility;
+			var current = _facilities[index];
+			if (!ReferenceEquals(current, facility))
+			{
+				current.Update(facility.Name, facility.Tags, facility.CleaningDuration);
+				current.WithChecklist(facility.Checklist);
+				current.SetActive(facility.IsActive);
+			}
 			return Task.FromResult(true);
 		}
 	}
@@ -82,7 +88,7 @@ public sealed class InMemoryFacilityRepository : IFacilityRepository
 		{
 			var index = _facilities.FindIndex(x => x.Id == id);
 			if (index < 0) return Task.FromResult(false);
-			_facilities[index] = _facilities[index].SetActive(isActive);
+			_facilities[index].SetActive(isActive);
 			return Task.FromResult(true);
 		}
 	}

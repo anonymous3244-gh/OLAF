@@ -69,7 +69,7 @@ public sealed class InMemoryCustomerRepositoryTests
 	}
 
 	[Fact]
-	public async Task UpdateAsync_ReplacesImmutableSnapshotAndPreservesId()
+	public async Task UpdateAsync_UpdatesExistingInstanceAndPreservesId()
 	{
 		var repository = new InMemoryCustomerRepository();
 		var created = await repository.AddAsync(new NewCustomer("Customer", null, null, null, "manager", DateTimeOffset.UtcNow), TestContext.Current.CancellationToken);
@@ -81,8 +81,9 @@ public sealed class InMemoryCustomerRepositoryTests
 
 		Assert.NotNull(updated);
 		Assert.Equal(created.Id, updated.Id);
+		Assert.Same(created, updated);
 		Assert.Equal("New caption", updated.DisplayCaption);
 		Assert.Equal("updated notes", updated.Notes);
-		Assert.Equal("Customer", created.DisplayCaption);
+		Assert.Equal("New caption", created.DisplayCaption);
 	}
 }

@@ -16,26 +16,41 @@ public sealed class Facility
 		if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("A facility name is required.", nameof(name));
 		if (cleaningDuration <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(cleaningDuration));
 		Id = id;
+		var normalizedTags = tags.Where(tag => !string.IsNullOrWhiteSpace(tag)).Select(tag => tag.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 		Name = name.Trim();
-		Tags = tags.Where(tag => !string.IsNullOrWhiteSpace(tag)).Select(tag => tag.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+		Tags = normalizedTags;
 		CleaningDuration = cleaningDuration;
 		IsActive = isActive;
 		Checklist = (checklist ?? Array.Empty<FacilityChecklistItem>()).OrderBy(x => x.SortOrder).ToArray();
 	}
 
 	public string Id { get; }
-	public string Name { get; }
-	public string[] Tags { get; }
-	public TimeSpan CleaningDuration { get; }
-	public bool IsActive { get; }
-	public FacilityChecklistItem[] Checklist { get; }
+	public string Name { get; private set; }
+	public string[] Tags { get; private set; }
+	public TimeSpan CleaningDuration { get; private set; }
+	public bool IsActive { get; private set; }
+	public FacilityChecklistItem[] Checklist { get; private set; }
 
 	public Facility Update(string name, IEnumerable<string> tags, TimeSpan cleaningDuration)
-		=> new(Id, name, tags, cleaningDuration, IsActive, Checklist);
+	{
+		if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("A facility name is required.", nameof(name));
+		if (cleaningDuration <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(cleaningDuration));
+		Name = name.Trim();
+		Tags = tags.Where(tag => !string.IsNullOrWhiteSpace(tag)).Select(tag => tag.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+		CleaningDuration = cleaningDuration;
+		return this;
+	}
 
 	public Facility WithChecklist(IEnumerable<FacilityChecklistItem> checklist)
-		=> new(Id, Name, Tags, CleaningDuration, IsActive, checklist);
+	{
+		var orderedChecklist = checklist.OrderBy(x => x.SortOrder).ToArray();
+		Checklist = orderedChecklist;
+		return this;
+	}
 
 	public Facility SetActive(bool isActive)
-		=> new(Id, Name, Tags, CleaningDuration, isActive, Checklist);
+	{
+		IsActive = isActive;
+		return this;
+	}
 }

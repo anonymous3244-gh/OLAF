@@ -18,26 +18,40 @@ public sealed class Customer
 	}
 
 	public int Id { get; }
-	public string DisplayCaption { get; }
-	public string? Phone { get; }
-	public string? Email { get; }
-	public string? Notes { get; }
-	public string UpdatedBy { get; }
-	public DateTimeOffset UpdatedAt { get; }
-	public bool IsActive { get; }
+	public string DisplayCaption { get; private set; }
+	public string? Phone { get; private set; }
+	public string? Email { get; private set; }
+	public string? Notes { get; private set; }
+	public string UpdatedBy { get; private set; }
+	public DateTimeOffset UpdatedAt { get; private set; }
+	public bool IsActive { get; private set; }
 
 	public Customer Update(string displayCaption, string? phone, string? email, string? notes, string updatedBy, DateTimeOffset updatedAt)
-		=> IsNotChanged(displayCaption, phone, email, notes)
-			? this
-			: new Customer(Id, displayCaption, phone, email, notes, updatedBy, updatedAt, IsActive);
+	{
+		if (IsNotChanged(displayCaption, phone, email, notes)) return this;
+		displayCaption = RequireCaption(displayCaption);
+		updatedBy = RequireUpdatedBy(updatedBy);
+		DisplayCaption = displayCaption;
+		Phone = phone;
+		Email = email;
+		Notes = notes;
+		UpdatedBy = updatedBy;
+		UpdatedAt = updatedAt;
+		return this;
+	}
 
 	private bool IsNotChanged(string displayCaption, string? phone, string? email, string? notes)
 		=> DisplayCaption == displayCaption && Phone == phone && Email == email && Notes == notes;
 
 	public Customer SetActive(bool isActive, string updatedBy, DateTimeOffset updatedAt)
-		=> IsActive == isActive
-			? this
-			: new Customer(Id, DisplayCaption, Phone, Email, Notes, updatedBy, updatedAt, isActive);
+	{
+		if (IsActive == isActive) return this;
+		updatedBy = RequireUpdatedBy(updatedBy);
+		IsActive = isActive;
+		UpdatedBy = updatedBy;
+		UpdatedAt = updatedAt;
+		return this;
+	}
 
 	private static string RequireCaption(string value)
 		=> string.IsNullOrWhiteSpace(value)

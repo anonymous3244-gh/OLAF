@@ -8,15 +8,21 @@ namespace OLAF.Domain.Cleaning;
 
 public class CleaningWorkflow
 {
-	public CleaningWorkflow(int reservationId, string facilityId, DateTimeOffset startsAt, DateTimeOffset endsAt, IEnumerable<CleaningChecklistTemplateItem> checklist)
+	public CleaningWorkflow(Reservation reservation, Facility facility, IEnumerable<CleaningChecklistTemplateItem> checklist)
 	{
-		if (reservationId <= 0) throw new ArgumentOutOfRangeException(nameof(reservationId));
-		if (string.IsNullOrWhiteSpace(facilityId)) throw new ArgumentException("A facility is required.", nameof(facilityId));
+		ArgumentNullException.ThrowIfNull(reservation);
+		ArgumentNullException.ThrowIfNull(facility);
+		if (reservation.Type != ReservationType.Cleaning || reservation.IsCancelled)
+			throw new ArgumentException("A cleaning workflow requires an active cleaning reservation.", nameof(reservation));
+		if (reservation.FacilityId != facility.Id)
+			throw new ArgumentException("The facility does not belong to the reservation.", nameof(facility));
 
-		ReservationId = reservationId;
-		FacilityId = facilityId;
-		StartsAt = startsAt;
-		EndsAt = endsAt;
+		ReservationId = reservation.Id;
+		Reservation = reservation;
+		FacilityId = facility.Id;
+		Facility = facility;
+		StartsAt = reservation.StartsAt;
+		EndsAt = reservation.EndsAt;
 
 		_steps = checklist
 			.OrderBy(x => x.SortOrder)
@@ -29,9 +35,9 @@ public class CleaningWorkflow
 	private readonly List<CleaningReview> _reviews = new();
 
 	public int ReservationId { get; }
-	public Reservation Reservation { get; private set; } = null!;
+	public Reservation Reservation { get; }
 	public string FacilityId { get; }
-	public Facility Facility { get; private set; } = null!;
+	public Facility Facility { get; }
 	public DateTimeOffset StartsAt { get; }
 	public DateTimeOffset EndsAt { get; }
 	public string? AssignedStaffId { get; private set; }
@@ -39,18 +45,6 @@ public class CleaningWorkflow
 	public IReadOnlyList<CleaningWorkflowStep> Steps => _steps;
 	public IReadOnlyList<CleaningReview> Reviews => _reviews;
 	public bool IsAvailableToStaff => Status == CleaningStatus.Pending && AssignedStaffId is null;
-
-	internal void AttachRelatedEntities(Reservation reservation, Facility facility)
-	{
-		if (reservation is null) throw new ArgumentNullException(nameof(reservation));
-		if (facility is null) throw new ArgumentNullException(nameof(facility));
-		if (reservation.Id != ReservationId) throw new ArgumentException("The reservation does not belong to this workflow.", nameof(reservation));
-		if (reservation.FacilityId != FacilityId || facility.Id != FacilityId)
-			throw new ArgumentException("The facility does not belong to this workflow.", nameof(facility));
-
-		Reservation = reservation;
-		Facility = facility;
-	}
 
 	public void Claim(string staffId)
 	{

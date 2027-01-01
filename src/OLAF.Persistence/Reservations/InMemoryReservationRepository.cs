@@ -108,10 +108,9 @@ public sealed class InMemoryReservationRepository : IReservationRepository
 				conflict = _items.FirstOrDefault(x => x.FacilityId == current.FacilityId && !x.IsCancelled && x.Id != id && x.Id != cleaning.Id && x.StartsAt < updatedCleaningEnd && updatedCleaningStart < x.EndsAt);
 				if (conflict is not null) throw new ReservationConflictException(conflict);
 			}
-			var updated = current.Update(input.StartsAt, input.EndsAt, input.UpdatedBy, input.UpdatedAt);
-			_items[_items.IndexOf(current)] = updated;
-			if (cleaning is not null) _items[_items.IndexOf(cleaning)] = cleaning.Update(updatedCleaningStart, updatedCleaningEnd, input.UpdatedBy, input.UpdatedAt);
-			return Task.FromResult<Reservation?>(updated);
+			current.Update(input.StartsAt, input.EndsAt, input.UpdatedBy, input.UpdatedAt);
+			cleaning?.Update(updatedCleaningStart, updatedCleaningEnd, input.UpdatedBy, input.UpdatedAt);
+			return Task.FromResult<Reservation?>(current);
 		}
 	}
 
@@ -122,11 +121,11 @@ public sealed class InMemoryReservationRepository : IReservationRepository
 		{
 			var current = _items.FirstOrDefault(x => x.Id == id && !x.IsCancelled);
 			if (current is null) return Task.FromResult(false);
-			_items[_items.IndexOf(current)] = current.Cancel(updatedBy, updatedAt);
+			current.Cancel(updatedBy, updatedAt);
 			if (current.AssociatedCleaningId is int cleaningId)
 			{
 				var cleaning = _items.FirstOrDefault(x => x.Id == cleaningId && !x.IsCancelled);
-				if (cleaning is not null) _items[_items.IndexOf(cleaning)] = cleaning.Cancel(updatedBy, updatedAt);
+				cleaning?.Cancel(updatedBy, updatedAt);
 			}
 			return Task.FromResult(true);
 		}

@@ -28,18 +28,33 @@ public sealed class Reservation
 	public int Id { get; }
 	public string FacilityId { get; }
 	public ReservationType Type { get; }
-	public DateTimeOffset StartsAt { get; }
-	public DateTimeOffset EndsAt { get; }
+	public DateTimeOffset StartsAt { get; private set; }
+	public DateTimeOffset EndsAt { get; private set; }
 	public int? CustomerId { get; }
 	public string? CustomerCaption { get; }
 	public int? AssociatedCleaningId { get; }
-	public bool IsCancelled { get; }
-	public string UpdatedBy { get; }
-	public DateTimeOffset UpdatedAt { get; }
+	public bool IsCancelled { get; private set; }
+	public string UpdatedBy { get; private set; }
+	public DateTimeOffset UpdatedAt { get; private set; }
 
 	public Reservation Update(DateTimeOffset startsAt, DateTimeOffset endsAt, string updatedBy, DateTimeOffset updatedAt)
-		=> new(Id, FacilityId, Type, startsAt, endsAt, CustomerId, CustomerCaption, AssociatedCleaningId, IsCancelled, updatedBy, updatedAt);
+	{
+		if (endsAt <= startsAt) throw new ArgumentException("The end must be later than the start.");
+		if (string.IsNullOrWhiteSpace(updatedBy)) throw new ArgumentException("The user is required.", nameof(updatedBy));
+		StartsAt = startsAt.ToUniversalTime();
+		EndsAt = endsAt.ToUniversalTime();
+		UpdatedBy = updatedBy;
+		UpdatedAt = updatedAt.ToUniversalTime();
+		return this;
+	}
 
 	public Reservation Cancel(string updatedBy, DateTimeOffset updatedAt)
-		=> IsCancelled ? this : new(Id, FacilityId, Type, StartsAt, EndsAt, CustomerId, CustomerCaption, AssociatedCleaningId, true, updatedBy, updatedAt);
+	{
+		if (IsCancelled) return this;
+		if (string.IsNullOrWhiteSpace(updatedBy)) throw new ArgumentException("The user is required.", nameof(updatedBy));
+		IsCancelled = true;
+		UpdatedBy = updatedBy;
+		UpdatedAt = updatedAt.ToUniversalTime();
+		return this;
+	}
 }

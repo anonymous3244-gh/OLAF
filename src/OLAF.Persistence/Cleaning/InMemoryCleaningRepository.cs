@@ -31,19 +31,12 @@ public sealed class InMemoryCleaningRepository(IReservationRepository reservatio
 		{
 			if (_items.TryGetValue(reservationId, out var existing))
 			{
-				existing.AttachRelatedEntities(reservation, facility);
 				return existing;
 			}
 
 			if (facility.Checklist.Length == 0) return null;
 
-			var workflow = new CleaningWorkflow(
-				reservation.Id,
-				reservation.FacilityId,
-				reservation.StartsAt,
-				reservation.EndsAt,
-				ToTemplate(facility));
-			workflow.AttachRelatedEntities(reservation, facility);
+			var workflow = new CleaningWorkflow(reservation, facility, ToTemplate(facility));
 			_items.Add(reservationId, workflow);
 			return workflow;
 		}
@@ -72,20 +65,13 @@ public sealed class InMemoryCleaningRepository(IReservationRepository reservatio
 
 				if (_items.TryGetValue(reservationId, out var existing))
 				{
-					existing.AttachRelatedEntities(reservation, facility);
 					result.Add(existing);
 					continue;
 				}
 
 				if (facility.Checklist.Length == 0) continue;
 
-				var workflow = new CleaningWorkflow(
-					reservation.Id,
-					reservation.FacilityId,
-					reservation.StartsAt,
-					reservation.EndsAt,
-					ToTemplate(facility));
-				workflow.AttachRelatedEntities(reservation, facility);
+				var workflow = new CleaningWorkflow(reservation, facility, ToTemplate(facility));
 				_items.Add(reservationId, workflow);
 				result.Add(workflow);
 			}
@@ -94,56 +80,28 @@ public sealed class InMemoryCleaningRepository(IReservationRepository reservatio
 		return result.ToArray();
 	}
 
-	public async Task<CleaningWorkflow[]> GetStaffTasksAsync(string staffId, CancellationToken ct = default)
+	public Task<CleaningWorkflow[]> GetStaffTasksAsync(string staffId, CancellationToken ct = default)
 	{
 		ct.ThrowIfCancellationRequested();
-		CleaningWorkflow[] workflows;
 		lock (_sync)
 		{
-			workflows = _items.Values
-				.Where(x => x.IsAvailableToStaff || x.AssignedStaffId == staffId && (x.Status == CleaningStatus.Pending || x.Status == CleaningStatus.CorrectionRequested))
+			return Task.FromResult(_items.Values
+				.Where(x => !x.Reservation.IsCancelled && (x.IsAvailableToStaff || x.AssignedStaffId == staffId && (x.Status == CleaningStatus.Pending || x.Status == CleaningStatus.CorrectionRequested)))
 				.OrderBy(x => x.StartsAt)
-				.ToArray();
+				.ToArray());
 		}
-
-		return await AttachRelatedEntitiesAsync(workflows, ct);
 	}
 
-	public async Task<CleaningWorkflow[]> GetReviewQueueAsync(CancellationToken ct = default)
+	public Task<CleaningWorkflow[]> GetReviewQueueAsync(CancellationToken ct = default)
 	{
 		ct.ThrowIfCancellationRequested();
-		CleaningWorkflow[] workflows;
 		lock (_sync)
 		{
-			workflows = _items.Values
-				.Where(x => x.Status == CleaningStatus.ReadyForReview)
+			return Task.FromResult(_items.Values
+				.Where(x => !x.Reservation.IsCancelled && x.Status == CleaningStatus.ReadyForReview)
 				.OrderBy(x => x.EndsAt)
-				.ToArray();
+				.ToArray());
 		}
-
-		return await AttachRelatedEntitiesAsync(workflows, ct);
-	}
-
-	private async Task<CleaningWorkflow[]> AttachRelatedEntitiesAsync(CleaningWorkflow[] workflows, CancellationToken ct)
-	{
-		if (workflows.Length == 0) return workflows;
-
-		var currentReservations = await reservations.GetCleaningReservationsAsync(ct);
-		var currentFacilities = await facilities.GetAllAsync(ct);
-		var reservationById = currentReservations.ToDictionary(x => x.Id);
-		var facilityById = currentFacilities.ToDictionary(x => x.Id);
-		var result = new List<CleaningWorkflow>(workflows.Length);
-
-		foreach (var workflow in workflows)
-		{
-			if (!reservationById.TryGetValue(workflow.ReservationId, out var reservation)) continue;
-			if (!facilityById.TryGetValue(workflow.FacilityId, out var facility)) continue;
-
-			workflow.AttachRelatedEntities(reservation, facility);
-			result.Add(workflow);
-		}
-
-		return result.ToArray();
 	}
 
 	private static CleaningChecklistTemplateItem[] ToTemplate(Facility facility)
