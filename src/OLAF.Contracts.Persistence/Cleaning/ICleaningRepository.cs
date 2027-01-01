@@ -1,4 +1,5 @@
 using OLAF.Domain.Cleaning;
+using OLAF.Domain.Facilities;
 using OLAF.Domain.Reservations;
 using System.Collections.Generic;
 using System.Threading;
@@ -8,7 +9,7 @@ namespace OLAF.Contracts.Persistence.Cleaning;
 
 public interface ICleaningRepository
 {
-	Task<CleaningWorkflow> GetOrCreateAsync(Reservation reservation, IReadOnlyList<CleaningChecklistTemplateItem> checklist, CancellationToken ct = default);
+	Task<CleaningWorkflow> GetOrCreateAsync(Reservation reservation, Facility facility, IReadOnlyList<CleaningChecklistTemplateItem> checklist, CancellationToken ct = default);
 	Task<CleaningWorkflow?> GetByReservationIdAsync(int reservationId, CancellationToken ct = default);
 	Task<CleaningWorkflow[]> GetStaffTasksAsync(string staffId, CancellationToken ct = default);
 	Task<CleaningWorkflow[]> GetReviewQueueAsync(CancellationToken ct = default);

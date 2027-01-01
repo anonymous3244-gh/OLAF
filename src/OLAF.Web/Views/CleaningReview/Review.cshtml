@@ -3,7 +3,7 @@
 	ViewData["Title"] = "Cleaning review";
 }
 <section class="cleaning-page">
-	<div class="cleaning-page-heading"><div><p class="dialog-eyebrow">MANAGER WORKSPACE</p><h2>Awaiting approval</h2><p>Review submitted cleaning photos and approve the task or request specific corrections.</p></div><a class="secondary-button" asp-action="Index">Preview staff checklist</a></div>
+	<div class="cleaning-page-heading"><div><p class="dialog-eyebrow">MANAGER WORKSPACE</p><h2>Awaiting approval</h2><p>Review submitted cleaning photos and approve the task or request specific corrections.</p></div><a class="secondary-button" asp-controller="Cleaning" asp-action="Index">Preview staff checklist</a></div>
 	@if (TempData["CleaningError"] is string error) { <p class="cleaning-alert">@error</p> }
 	@if (Model.Tasks.Length == 0)
 	{

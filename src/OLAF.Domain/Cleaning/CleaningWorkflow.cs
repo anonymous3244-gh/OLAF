@@ -11,6 +11,7 @@ public class CleaningWorkflow
 	public CleaningWorkflow(int reservationId, string facilityId, DateTimeOffset startsAt, DateTimeOffset endsAt, IEnumerable<CleaningChecklistTemplateItem> checklist)
 	{
 		if (reservationId <= 0) throw new ArgumentOutOfRangeException(nameof(reservationId));
+		if (string.IsNullOrWhiteSpace(facilityId)) throw new ArgumentException("A facility is required.", nameof(facilityId));
 
 		ReservationId = reservationId;
 		FacilityId = facilityId;
@@ -28,9 +29,9 @@ public class CleaningWorkflow
 	private readonly List<CleaningReview> _reviews = new();
 
 	public int ReservationId { get; }
-	public virtual Reservation Reservation { get; init; } = null!;
+	public Reservation Reservation { get; private set; } = null!;
 	public string FacilityId { get; }
-	public Facility Facility { get; init; } = null!;
+	public Facility Facility { get; private set; } = null!;
 	public DateTimeOffset StartsAt { get; }
 	public DateTimeOffset EndsAt { get; }
 	public string? AssignedStaffId { get; private set; }
@@ -38,6 +39,18 @@ public class CleaningWorkflow
 	public IReadOnlyList<CleaningWorkflowStep> Steps => _steps;
 	public IReadOnlyList<CleaningReview> Reviews => _reviews;
 	public bool IsAvailableToStaff => Status == CleaningStatus.Pending && AssignedStaffId is null;
+
+	public void SetRelatedEntities(Reservation reservation, Facility facility)
+	{
+		if (reservation is null) throw new ArgumentNullException(nameof(reservation));
+		if (facility is null) throw new ArgumentNullException(nameof(facility));
+		if (reservation.Id != ReservationId) throw new ArgumentException("The reservation does not belong to this workflow.", nameof(reservation));
+		if (reservation.FacilityId != FacilityId || facility.Id != FacilityId)
+			throw new ArgumentException("The facility does not belong to this workflow.", nameof(facility));
+
+		Reservation = reservation;
+		Facility = facility;
+	}
 
 	public void Claim(string staffId)
 	{

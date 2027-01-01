@@ -1,6 +1,6 @@
 # OLAF — Decision Log
 
-Last updated: 2026-12-27
+Last updated: 2027-01-01
 
 This document is the authoritative record of why significant business and technical choices were made. Functional requirements and business rules are maintained in `PROJECT.md`; technical architecture guidance is maintained in `ARCHITECTURE.md`.
 
@@ -522,3 +522,13 @@ Each facility has its own independent, ordered Cleaning checklist. Administrator
 A Cleaning workflow snapshots its facility's checklist, including order, titles and reference-photo content. A checklist change applies only to new workflows. Before a facility checklist is changed, workflows must be initialized for all existing Cleaning reservations belonging to that facility using the current checklist. Existing workflow and review snapshots remain unchanged.
 
 Settings is a dedicated workspace with category navigation beside the selected category on desktop. On mobile, it presents a category list and opens each category as a separate page with a back link. Categories have their own URLs. Personal account details, password changes and individual preferences remain separate under Profile. Implement only categories with available functionality; do not add empty placeholders.
+
+### DEC-062 — Cleaning workflow relationships and review controller boundary
+- **Date:** 2027-01-01
+- **Status:** Accepted
+- **Related feature:** CLN
+- **Related architecture:** ARCHITECTURE.md
+
+A Cleaning workflow retains its Reservation and Facility identifiers and exposes navigation references to the corresponding domain entities. Persistence operations that return workflows for a use case must populate the related references required by that use case. Load or resolve related entities as part of the repository operation rather than issuing individual lookups from the application or presentation layer. Do not rely on EF Core lazy-loading proxies; the eventual EF Core implementation should eagerly load or project the required relationships. Do not load unrelated data for operations that do not need it.
+
+Keep cleaning task execution and manager review as separate presentation responsibilities. `CleaningController` owns staff task execution, while `CleaningReviewController` owns the manager review queue, review details and approval/correction decisions. Apply the manager authorization policy at the review controller boundary.

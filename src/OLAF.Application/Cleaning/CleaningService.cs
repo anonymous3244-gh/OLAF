@@ -3,6 +3,7 @@ using OLAF.Contracts.Application.Facilities;
 using OLAF.Contracts.Application.Reservations;
 using OLAF.Contracts.Persistence.Cleaning;
 using OLAF.Domain.Cleaning;
+using OLAF.Domain.Facilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,9 +24,11 @@ public sealed class CleaningService(ICleaningRepository cleaning, IReservationSe
 	{
 		var reservation = await reservations.GetByIdAsync(reservationId, ct);
 		if (reservation is null || reservation.Type != OLAF.Domain.Reservations.ReservationType.Cleaning || reservation.IsCancelled) return null;
+
 		var facility = await facilities.GetByIdIncludingInactiveAsync(reservation.FacilityId, ct);
 		if (facility is null || facility.Checklist.Length == 0) return null;
-		return await cleaning.GetOrCreateAsync(reservation, ToTemplate(facility), ct);
+
+		return await cleaning.GetOrCreateAsync(reservation, facility, ToTemplate(facility), ct);
 	}
 
 	public async Task<CleaningWorkflow[]> GetReviewQueueAsync(CancellationToken ct = default)
@@ -38,10 +41,11 @@ public sealed class CleaningService(ICleaningRepository cleaning, IReservationSe
 	{
 		var facility = await facilities.GetByIdIncludingInactiveAsync(facilityId, ct);
 		if (facility is null) return;
-		var current = ToTemplate(facility);
-		var all = await reservations.GetCleaningReservationsAsync(ct);
-		foreach (var reservation in all.Where(x => x.FacilityId == facilityId))
-			await cleaning.GetOrCreateAsync(reservation, current, ct);
+
+		var checklist = ToTemplate(facility);
+		var reservationsToClean = await reservations.GetCleaningReservationsAsync(ct);
+		foreach (var reservation in reservationsToClean.Where(x => x.FacilityId == facilityId))
+			await cleaning.GetOrCreateAsync(reservation, facility, checklist, ct);
 	}
 
 	public Task<bool> ClaimAsync(int reservationId, string staffId, CancellationToken ct = default) => cleaning.ClaimAsync(reservationId, staffId, ct);
@@ -52,14 +56,16 @@ public sealed class CleaningService(ICleaningRepository cleaning, IReservationSe
 	private async Task EnsureWorkflowsAsync(CancellationToken ct)
 	{
 		var reservationsToClean = await reservations.GetCleaningReservationsAsync(ct);
+		var allFacilities = await facilities.GetAllAsync(ct);
+		var facilityById = allFacilities.ToDictionary(x => x.Id);
+
 		foreach (var reservation in reservationsToClean)
 		{
-			var facility = await facilities.GetByIdIncludingInactiveAsync(reservation.FacilityId, ct);
-			if (facility is not null && facility.Checklist.Length > 0)
-				await cleaning.GetOrCreateAsync(reservation, ToTemplate(facility), ct);
+			if (facilityById.TryGetValue(reservation.FacilityId, out var facility) && facility.Checklist.Length > 0)
+				await cleaning.GetOrCreateAsync(reservation, facility, ToTemplate(facility), ct);
 		}
 	}
 
-	private static CleaningChecklistTemplateItem[] ToTemplate(OLAF.Domain.Facilities.Facility facility)
+	private static CleaningChecklistTemplateItem[] ToTemplate(Facility facility)
 		=> facility.Checklist.Select(x => new CleaningChecklistTemplateItem(x.Id, x.Title, x.ReferencePhoto, x.SortOrder)).ToArray();
 }

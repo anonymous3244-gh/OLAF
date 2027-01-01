@@ -2,8 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using OLAF.Contracts.Application.Cleaning;
-using OLAF.Contracts.Application.Facilities;
-using OLAF.Contracts.Application.Reservations;
 using OLAF.Domain.Cleaning;
 using OLAF.Web.Authorization;
 using OLAF.Web.Extensions;
@@ -16,7 +14,7 @@ using System.Threading.Tasks;
 namespace OLAF.Web.Controllers;
 
 [Authorize]
-public sealed class CleaningController(ICleaningService cleaning, IReservationService reservations, IFacilityService facilities) : Controller
+public sealed class CleaningController(ICleaningService cleaning) : Controller
 {
 	[Authorize(Policy = AuthorizationPolicies.CleaningStaffOrManager)]
 	[HttpGet]
@@ -33,12 +31,10 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 	public async Task<IActionResult> Details(int id, CancellationToken ct = default)
 	{
 		var workflow = await cleaning.GetByReservationIdAsync(id, ct);
-		if (workflow is null) return NotFound();
+		if (workflow is null || workflow.Reservation.IsCancelled) return NotFound();
 		if (workflow.AssignedStaffId is not null && workflow.AssignedStaffId != User.GetNameIdentifier()) return NotFound();
 		if (workflow.Status == CleaningStatus.Approved || workflow.Status == CleaningStatus.ReadyForReview) return NotFound();
-		var reservation = await reservations.GetByIdAsync(id, ct);
-		var facility = reservation is null ? null : await facilities.GetByIdIncludingInactiveAsync(reservation.FacilityId, ct);
-		if (reservation is null || facility is null || reservation.IsCancelled) return NotFound();
+
 		var latestReview = workflow.Reviews.LastOrDefault();
 		var steps = workflow.Steps
 			.Where(x => workflow.Status != CleaningStatus.CorrectionRequested || x.IsCorrectionStep)
@@ -49,7 +45,14 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 				PreviousPhotoDataUrl = latestReview?.Steps.FirstOrDefault(x => x.StepId == step.Id)?.PhotoDataUrl ?? (step.IsCorrectionStep ? step.PhotoDataUrl : null)
 			}).ToArray();
 
-		return View(new CleaningDetailsViewModel { Workflow = workflow, Reservation = reservation, Facility = facility, Steps = steps, IsCorrection = workflow.Status == CleaningStatus.CorrectionRequested });
+		return View(new CleaningDetailsViewModel
+		{
+			Workflow = workflow,
+			Reservation = workflow.Reservation,
+			Facility = workflow.Facility,
+			Steps = steps,
+			IsCorrection = workflow.Status == CleaningStatus.CorrectionRequested
+		});
 	}
 
 	[Authorize(Policy = AuthorizationPolicies.CleaningStaffOrManager)]
@@ -96,37 +99,5 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 			return new EmptyResult();
 		}
 		catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentException) { return BadRequest(ex.Message); }
-	}
-
-	[Authorize(Policy = AuthorizationPolicies.Manager)]
-	[HttpGet]
-	public async Task<IActionResult> Review(CancellationToken ct = default)
-	{
-		var workflows = await cleaning.GetReviewQueueAsync(ct);
-		return View(CleaningReviewQueueViewModel.FromWorkflows(workflows));
-	}
-
-	[Authorize(Policy = AuthorizationPolicies.Manager)]
-	[HttpGet]
-	public async Task<IActionResult> ReviewDetails(int id, CancellationToken ct = default)
-	{
-		var workflow = await cleaning.GetByReservationIdAsync(id, ct);
-		if (workflow is null || workflow.Status != CleaningStatus.ReadyForReview) return NotFound();
-		var reservation = await reservations.GetByIdAsync(id, ct);
-		var facility = reservation is null ? null : await facilities.GetByIdIncludingInactiveAsync(reservation.FacilityId, ct);
-		if (reservation is null || facility is null) return NotFound();
-		return View(new CleaningReviewDetailsViewModel { Workflow = workflow, Reservation = reservation, Facility = facility });
-	}
-
-	[Authorize(Policy = AuthorizationPolicies.Manager)]
-	[HttpPost]
-	public async Task<IActionResult> Decide(int id, CleaningReviewInput input, CancellationToken ct = default)
-	{
-		try
-		{
-			if (!await cleaning.ReviewAsync(id, User.GetNameIdentifier(), input.Approved, input.Comments, ct)) return NotFound();
-			return RedirectToAction(nameof(Review));
-		}
-		catch (InvalidOperationException ex) { TempData["CleaningError"] = ex.Message; return RedirectToAction(nameof(ReviewDetails), new { id }); }
 	}
 }
