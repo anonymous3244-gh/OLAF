@@ -40,7 +40,7 @@ public class CleaningWorkflow
 	public IReadOnlyList<CleaningReview> Reviews => _reviews;
 	public bool IsAvailableToStaff => Status == CleaningStatus.Pending && AssignedStaffId is null;
 
-	public void SetRelatedEntities(Reservation reservation, Facility facility)
+	internal void AttachRelatedEntities(Reservation reservation, Facility facility)
 	{
 		if (reservation is null) throw new ArgumentNullException(nameof(reservation));
 		if (facility is null) throw new ArgumentNullException(nameof(facility));

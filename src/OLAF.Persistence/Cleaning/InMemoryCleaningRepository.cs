@@ -17,38 +17,81 @@ public sealed class InMemoryCleaningRepository(IReservationRepository reservatio
 	private readonly Dictionary<int, CleaningWorkflow> _items = new();
 	private readonly object _sync = new();
 
-	public Task<CleaningWorkflow> GetOrCreateAsync(Reservation reservation, Facility facility, IReadOnlyList<CleaningChecklistTemplateItem> checklist, CancellationToken ct = default)
+	public async Task<CleaningWorkflow?> GetOrCreateAsync(int reservationId, CancellationToken ct = default)
 	{
 		ct.ThrowIfCancellationRequested();
-		if (reservation.FacilityId != facility.Id) throw new ArgumentException("The reservation and facility do not match.", nameof(facility));
-
-		lock (_sync)
-		{
-			if (!_items.TryGetValue(reservation.Id, out var workflow))
-			{
-				workflow = new CleaningWorkflow(reservation.Id, facility.Id, reservation.StartsAt, reservation.EndsAt, checklist);
-				_items.Add(reservation.Id, workflow);
-			}
-
-			workflow.SetRelatedEntities(reservation, facility);
-			return Task.FromResult(workflow);
-		}
-	}
-
-	public async Task<CleaningWorkflow?> GetByReservationIdAsync(int reservationId, CancellationToken ct = default)
-	{
-		ct.ThrowIfCancellationRequested();
-		CleaningWorkflow? workflow;
-		lock (_sync) _items.TryGetValue(reservationId, out workflow);
-		if (workflow is null) return null;
 
 		var reservation = await reservations.GetByIdAsync(reservationId, ct);
-		if (reservation is null || reservation.IsCancelled || reservation.Type != ReservationType.Cleaning) return null;
+		if (reservation is null || reservation.Type != ReservationType.Cleaning || reservation.IsCancelled) return null;
+
 		var facility = await facilities.GetByIdIncludingInactiveAsync(reservation.FacilityId, ct);
 		if (facility is null) return null;
 
-		workflow.SetRelatedEntities(reservation, facility);
-		return workflow;
+		lock (_sync)
+		{
+			if (_items.TryGetValue(reservationId, out var existing))
+			{
+				existing.AttachRelatedEntities(reservation, facility);
+				return existing;
+			}
+
+			if (facility.Checklist.Length == 0) return null;
+
+			var workflow = new CleaningWorkflow(
+				reservation.Id,
+				reservation.FacilityId,
+				reservation.StartsAt,
+				reservation.EndsAt,
+				ToTemplate(facility));
+			workflow.AttachRelatedEntities(reservation, facility);
+			_items.Add(reservationId, workflow);
+			return workflow;
+		}
+	}
+
+	public async Task<CleaningWorkflow[]> GetOrCreateManyAsync(IReadOnlyList<int> reservationIds, CancellationToken ct = default)
+	{
+		ct.ThrowIfCancellationRequested();
+		if (reservationIds.Count == 0) return Array.Empty<CleaningWorkflow>();
+
+		var requestedIds = reservationIds.ToHashSet();
+		var currentReservations = await reservations.GetCleaningReservationsAsync(ct);
+		var reservationById = currentReservations
+			.Where(x => requestedIds.Contains(x.Id))
+			.ToDictionary(x => x.Id);
+		var currentFacilities = await facilities.GetAllAsync(ct);
+		var facilityById = currentFacilities.ToDictionary(x => x.Id);
+		var result = new List<CleaningWorkflow>(requestedIds.Count);
+
+		lock (_sync)
+		{
+			foreach (var reservationId in reservationIds.Distinct())
+			{
+				if (!reservationById.TryGetValue(reservationId, out var reservation)) continue;
+				if (!facilityById.TryGetValue(reservation.FacilityId, out var facility)) continue;
+
+				if (_items.TryGetValue(reservationId, out var existing))
+				{
+					existing.AttachRelatedEntities(reservation, facility);
+					result.Add(existing);
+					continue;
+				}
+
+				if (facility.Checklist.Length == 0) continue;
+
+				var workflow = new CleaningWorkflow(
+					reservation.Id,
+					reservation.FacilityId,
+					reservation.StartsAt,
+					reservation.EndsAt,
+					ToTemplate(facility));
+				workflow.AttachRelatedEntities(reservation, facility);
+				_items.Add(reservationId, workflow);
+				result.Add(workflow);
+			}
+		}
+
+		return result.ToArray();
 	}
 
 	public async Task<CleaningWorkflow[]> GetStaffTasksAsync(string staffId, CancellationToken ct = default)
@@ -96,12 +139,15 @@ public sealed class InMemoryCleaningRepository(IReservationRepository reservatio
 			if (!reservationById.TryGetValue(workflow.ReservationId, out var reservation)) continue;
 			if (!facilityById.TryGetValue(workflow.FacilityId, out var facility)) continue;
 
-			workflow.SetRelatedEntities(reservation, facility);
+			workflow.AttachRelatedEntities(reservation, facility);
 			result.Add(workflow);
 		}
 
 		return result.ToArray();
 	}
+
+	private static CleaningChecklistTemplateItem[] ToTemplate(Facility facility)
+		=> facility.Checklist.Select(x => new CleaningChecklistTemplateItem(x.Id, x.Title, x.ReferencePhoto, x.SortOrder)).ToArray();
 
 	public Task<bool> ClaimAsync(int reservationId, string staffId, CancellationToken ct = default)
 	{

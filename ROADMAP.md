@@ -1,6 +1,6 @@
 # OLAF — Development Roadmap
 
-Last updated: 2026-12-27
+Last updated: 2027-01-01
 
 ## 1. Development status
 
@@ -54,6 +54,7 @@ This roadmap defines implementation order and completion outcomes. Functional re
 ### Phase 2 — Core data management
 
 - Implement facility management and configuration (FAC).
+- Standardize facility identifiers as integers across the domain, application and persistence contracts before establishing the initial business database schema.
 - Implement mandatory facility cleaning duration (FAC, CLN).
 - Implement per-facility cleaning checklist configuration (FAC, CLN).
 - Implement customer management, search and reservation history (CUS).
