@@ -5,12 +5,11 @@ using OLAF.Contracts.Application.Cleaning;
 using OLAF.Contracts.Application.Facilities;
 using OLAF.Contracts.Application.Reservations;
 using OLAF.Domain.Cleaning;
-using OLAF.Domain.Reservations;
 using OLAF.Web.Authorization;
+using OLAF.Web.Extensions;
 using OLAF.Web.Models.Cleaning;
 using System;
 using System.Linq;
-using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -23,9 +22,10 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 	[HttpGet]
 	public async Task<IActionResult> Index(CancellationToken ct = default)
 	{
-		var workflows = await cleaning.GetStaffTasksAsync(CurrentUser(), ct);
+		var workflows = await cleaning.GetStaffTasksAsync(User.GetNameIdentifier(), ct);
 		ViewBag.IsManagerPreview = User.IsInRole("Administrator") || User.IsInRole("RentalManager");
-		return View(new CleaningIndexViewModel { Tasks = await BuildCardsAsync(workflows, ct) });
+
+		return View(CleaningIndexViewModel.FromWorkflows(workflows));
 	}
 
 	[Authorize(Policy = AuthorizationPolicies.CleaningStaffOrManager)]
@@ -34,7 +34,7 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 	{
 		var workflow = await cleaning.GetByReservationIdAsync(id, ct);
 		if (workflow is null) return NotFound();
-		if (workflow.AssignedStaffId is not null && workflow.AssignedStaffId != CurrentUser()) return NotFound();
+		if (workflow.AssignedStaffId is not null && workflow.AssignedStaffId != User.GetNameIdentifier()) return NotFound();
 		if (workflow.Status == CleaningStatus.Approved || workflow.Status == CleaningStatus.ReadyForReview) return NotFound();
 		var reservation = await reservations.GetByIdAsync(id, ct);
 		var facility = reservation is null ? null : await facilities.GetByIdIncludingInactiveAsync(reservation.FacilityId, ct);
@@ -48,6 +48,7 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 				InputIndex = index,
 				PreviousPhotoDataUrl = latestReview?.Steps.FirstOrDefault(x => x.StepId == step.Id)?.PhotoDataUrl ?? (step.IsCorrectionStep ? step.PhotoDataUrl : null)
 			}).ToArray();
+
 		return View(new CleaningDetailsViewModel { Workflow = workflow, Reservation = reservation, Facility = facility, Steps = steps, IsCorrection = workflow.Status == CleaningStatus.CorrectionRequested });
 	}
 
@@ -55,8 +56,16 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 	[HttpPost]
 	public async Task<IActionResult> Claim(int id, CancellationToken ct = default)
 	{
-		try { await cleaning.ClaimAsync(id, CurrentUser(), ct); return RedirectToAction(nameof(Details), new { id }); }
-		catch (InvalidOperationException ex) { TempData["CleaningError"] = ex.Message; return RedirectToAction(nameof(Index)); }
+		try
+		{
+			await cleaning.ClaimAsync(id, User.GetNameIdentifier(), ct);
+			return RedirectToAction(nameof(Details), new { id });
+		}
+		catch (InvalidOperationException ex)
+		{
+			TempData["CleaningError"] = ex.Message;
+			return RedirectToAction(nameof(Index));
+		}
 	}
 
 	[Authorize(Policy = AuthorizationPolicies.CleaningStaffOrManager)]
@@ -66,7 +75,7 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 		try
 		{
 			var updates = input.Steps.Select(x => new CleaningStepUpdate(x.StepId, x.PhotoDataUrl, x.Comment)).ToArray();
-			if (!await cleaning.SaveProgressAsync(input.ReservationId, CurrentUser(), updates, ct)) return NotFound();
+			if (!await cleaning.SaveProgressAsync(input.ReservationId, User.GetNameIdentifier(), updates, ct)) return NotFound();
 			Response.StatusCode = StatusCodes.Status204NoContent;
 			return new EmptyResult();
 		}
@@ -79,9 +88,10 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 	{
 		try
 		{
+			var currentUser = User.GetNameIdentifier();
 			var updates = input.Steps.Select(x => new CleaningStepUpdate(x.StepId, x.PhotoDataUrl, x.Comment)).ToArray();
-			await cleaning.SaveProgressAsync(input.ReservationId, CurrentUser(), updates, ct);
-			if (!await cleaning.SubmitAsync(input.ReservationId, CurrentUser(), ct)) return NotFound();
+			await cleaning.SaveProgressAsync(input.ReservationId, currentUser, updates, ct);
+			if (!await cleaning.SubmitAsync(input.ReservationId, currentUser, ct)) return NotFound();
 			Response.StatusCode = StatusCodes.Status204NoContent;
 			return new EmptyResult();
 		}
@@ -93,7 +103,7 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 	public async Task<IActionResult> Review(CancellationToken ct = default)
 	{
 		var workflows = await cleaning.GetReviewQueueAsync(ct);
-		return View(new CleaningReviewQueueViewModel { Tasks = await BuildCardsAsync(workflows, ct) });
+		return View(CleaningReviewQueueViewModel.FromWorkflows(workflows));
 	}
 
 	[Authorize(Policy = AuthorizationPolicies.Manager)]
@@ -114,25 +124,9 @@ public sealed class CleaningController(ICleaningService cleaning, IReservationSe
 	{
 		try
 		{
-			if (!await cleaning.ReviewAsync(id, CurrentUser(), input.Approved, input.Comments, ct)) return NotFound();
+			if (!await cleaning.ReviewAsync(id, User.GetNameIdentifier(), input.Approved, input.Comments, ct)) return NotFound();
 			return RedirectToAction(nameof(Review));
 		}
 		catch (InvalidOperationException ex) { TempData["CleaningError"] = ex.Message; return RedirectToAction(nameof(ReviewDetails), new { id }); }
 	}
-
-	private async Task<CleaningTaskCardViewModel[]> BuildCardsAsync(CleaningWorkflow[] workflows, CancellationToken ct)
-	{
-		var cards = new System.Collections.Generic.List<CleaningTaskCardViewModel>();
-		foreach (var workflow in workflows)
-		{
-			var reservation = await reservations.GetByIdAsync(workflow.ReservationId, ct);
-			var facility = reservation is null ? null : await facilities.GetByIdIncludingInactiveAsync(reservation.FacilityId, ct);
-			if (reservation is not null && facility is not null && !reservation.IsCancelled)
-				cards.Add(new CleaningTaskCardViewModel { Workflow = workflow, Reservation = reservation, Facility = facility });
-		}
-		return cards.ToArray();
-	}
-
-	private string CurrentUser() => User.FindFirstValue(ClaimTypes.NameIdentifier)
-		?? throw new InvalidOperationException("The authenticated user identifier is missing.");
 }
